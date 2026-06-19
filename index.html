@@ -1002,6 +1002,14 @@
         <input type="text" class="form-input" id="f-client" placeholder="例：陳小姐、王先生">
       </div>
       <div class="form-field">
+        <label class="form-label">客戶手機</label>
+        <input type="tel" class="form-input" id="f-client-phone" placeholder="例：0912345678（廣告成效追蹤用）">
+      </div>
+      <div class="form-field">
+        <label class="form-label">客戶Email</label>
+        <input type="email" class="form-input" id="f-client-email" placeholder="選填，雙key比對率更高">
+      </div>
+      <div class="form-field">
         <label class="form-label">場次類型<span class="required">*</span></label>
         <div class="radio-group">
           <label class="radio-item"><input type="radio" name="eventType" value="婚禮場" checked><span class="radio-label">💒 婚禮場</span></label>
@@ -1374,6 +1382,8 @@
     document.getElementById('form-title').textContent = '✏️ 編輯場次訂單';
     document.getElementById('f-date').value       = order.date || '';
     document.getElementById('f-client').value     = order.clientName || '';
+    document.getElementById('f-client-phone').value = order.clientPhone || '';
+    document.getElementById('f-client-email').value = order.clientEmail || '';
     document.getElementById('f-venue').value      = order.venue || '';
     document.getElementById('f-hall').value       = order.hall || '';
     document.getElementById('f-pm').value         = order.pmName || '';
@@ -1653,6 +1663,8 @@
   async function submitOrder() {
     const date          = document.getElementById('f-date').value;
     const client        = document.getElementById('f-client').value.trim();
+    const clientPhone   = document.getElementById('f-client-phone').value.trim();
+    const clientEmail   = document.getElementById('f-client-email').value.trim();
     const eventType     = document.querySelector('input[name="eventType"]:checked').value;
     const venue         = document.getElementById('f-venue').value.trim();
     const hall          = document.getElementById('f-hall').value.trim();
@@ -1699,7 +1711,7 @@
     try {
       const staffFinal   = selectedStaff.join(' / ');   // 衝突移除後重新組合
       const decoStyle    = _getDecoStyleValue();
-      const orderPayload = { date, clientName: client, eventType, venue, hall, mealType, pmName: pm, staff: staffFinal, staffRequired, notes, decoStyle };
+      const orderPayload = { date, clientName: client, clientPhone, clientEmail, eventType, venue, hall, mealType, pmName: pm, staff: staffFinal, staffRequired, notes, decoStyle };
       const body = isEditing
         ? { action: 'updateOrder', code: PASSCODE, user: selectedUser, id: editingOrderId, order: orderPayload }
         : { action: 'addOrder',   code: PASSCODE, user: selectedUser, order: orderPayload };
@@ -1767,6 +1779,8 @@
 
   function clearForm() {
     document.getElementById('f-client').value    = '';
+    document.getElementById('f-client-phone').value = '';
+    document.getElementById('f-client-email').value = '';
     document.getElementById('f-venue').value     = '';
     document.getElementById('f-hall').value      = '';
     document.getElementById('f-pm').value        = '';
@@ -2100,6 +2114,14 @@
         <div class="detail-row">
           <span class="detail-label">客戶名稱</span>
           <span class="detail-value">${esc(order.clientName) || '－'}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">客戶手機</span>
+          <span class="detail-value">${esc(order.clientPhone) || '－'}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">客戶Email</span>
+          <span class="detail-value">${esc(order.clientEmail) || '－'}</span>
         </div>
         <div class="detail-row">
           <span class="detail-label">場次類型</span>
