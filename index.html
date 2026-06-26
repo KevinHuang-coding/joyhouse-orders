@@ -1535,11 +1535,13 @@
         _saveOrdersCache(currentYear, currentMonth, allOrders);
         renderOrders();
       } else {
-        // 有快取時靜默失敗，無快取才彈 toast
+        // v4.6 背景刷新失敗不再靜默：有快取也給輕量提示
         if (!cached) showToast('載入失敗：' + (data.error || '未知錯誤'), 'error');
+        else showToast('資料可能非最新，請按 ⟳ 重新整理', 'warning');
       }
     } catch(e) {
       if (!cached) showToast('網路連線失敗，請重試', 'error');
+      else showToast('背景更新失敗，顯示為快取資料', 'warning');
     }
 
     showLoading(false);
@@ -1555,15 +1557,19 @@
 
   function renderOrders() {
     updateMonthTitle();
+    // v4.6 月份守衛：只認屬於目前檢視月份的訂單，避免「標題月份 vs 清單資料」脫鉤
+    const _viewYM = currentYear + '-' + String(currentMonth).padStart(2, '0');
+    const monthOrders = (allOrders || []).filter(o => String(o.date).substring(0, 7) === _viewYM);
+
     const filtered = currentFilter === 'all'
-      ? allOrders : allOrders.filter(o => o.eventType === currentFilter);
+      ? monthOrders : monthOrders.filter(o => o.eventType === currentFilter);
     filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
 
-    document.getElementById('stat-total').textContent    = allOrders.length;
-    document.getElementById('stat-wedding').textContent  = allOrders.filter(o => o.eventType === '婚禮場').length;
-    document.getElementById('stat-business').textContent = allOrders.filter(o => o.eventType === '商業場').length;
-    document.getElementById('stat-other').textContent    = allOrders.filter(o => o.eventType === '其他').length;
-    document.getElementById('stat-leave').textContent    = allOrders.filter(o => o.eventType === '人員休').length;
+    document.getElementById('stat-total').textContent    = monthOrders.length;
+    document.getElementById('stat-wedding').textContent  = monthOrders.filter(o => o.eventType === '婚禮場').length;
+    document.getElementById('stat-business').textContent = monthOrders.filter(o => o.eventType === '商業場').length;
+    document.getElementById('stat-other').textContent    = monthOrders.filter(o => o.eventType === '其他').length;
+    document.getElementById('stat-leave').textContent    = monthOrders.filter(o => o.eventType === '人員休').length;
 
     const list = document.getElementById('orders-list');
     if (filtered.length === 0) {
