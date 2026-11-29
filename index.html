@@ -1317,6 +1317,26 @@
   // ---------- State ----------
   const NEW_API_URL  = 'https://gxedgcqfsgmmabzycbfa.supabase.co/functions/v1/storeapp-api';   // v4.9 後台搬 Supabase：網址寫死，不再讀各裝置的 mw_api_url
   let API_URL        = '';
+  const APP_VER      = '4.10';   // v4.10a：每次呼叫後端都帶版本；後端發現版本太舊會要求重新整理（storeapp-api D15）
+  (function () {
+    const _f = window.fetch.bind(window);
+    const _isApi = u => typeof u === 'string' && !!API_URL && u.indexOf(API_URL) === 0;
+    window.fetch = async function (url, opt) {
+      if (_isApi(url)) {
+        if (opt && String(opt.method || '').toUpperCase() === 'POST' && typeof opt.body === 'string') {
+          try { const b = JSON.parse(opt.body); b.v = APP_VER; opt = Object.assign({}, opt, { body: JSON.stringify(b) }); } catch (e) {}
+        } else url += (url.indexOf('?') >= 0 ? '&' : '?') + 'v=' + encodeURIComponent(APP_VER);
+      }
+      const res = await _f(url, opt);
+      if (_isApi(url)) {
+        try {
+          const j = await res.clone().json();
+          if (j && j.needReload && !window._mwReloading) { window._mwReloading = true; alert(j.error || '店務APP 已更新，請重新整理'); location.reload(); }
+        } catch (e) {}
+      }
+      return res;
+    };
+  })();
   let PASSCODE       = '';
   let currentPin     = '';
   let selectedUser   = '';
