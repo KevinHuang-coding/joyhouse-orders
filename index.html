@@ -943,7 +943,7 @@
     </div>
     <button class="back-to-user" onclick="backToUserSelect()">← 切換帳號</button>
   </div>
-  <button class="login-footer-btn" onclick="showSetup()">⚙️ 重新設定 API 網址</button>
+  <button class="login-footer-btn" onclick="showSetup()" style="display:none">⚙️ 重新設定 API 網址</button>
 </div>
 
 <!-- ===== MAIN SCREEN ===== -->
@@ -954,6 +954,7 @@
       <div class="header-actions">
         <button class="header-btn" id="finance-nav-btn" onclick="showFinanceScreen()" title="每月收入支出" style="display:none">💰</button>
         <button class="header-btn" id="bigprint-nav-btn" onclick="showBigPrintScreen()" title="大圖輸出紀錄" style="display:none">🖼️</button>
+        <button class="header-btn" id="search-nav-btn" onclick="showOrderSearch()" title="訂單搜尋">🔍</button>
         <button class="header-btn" onclick="refreshOrders()" title="重新整理">↻</button>
         <button class="header-btn" onclick="logout()" title="登出">⏏</button>
       </div>
@@ -1178,6 +1179,23 @@
   </div>
 </div>
 
+<!-- ===== 訂單搜尋（v4.9）===== -->
+<div class="modal-overlay hidden" id="order-search-modal">
+  <div class="modal-sheet" style="height:85vh">
+    <div class="modal-header">
+      <div class="modal-title">🔍 訂單搜尋</div>
+      <button class="modal-close" onclick="closeOrderSearch()">✕</button>
+    </div>
+    <div style="padding:.75rem 1rem;border-bottom:1px solid var(--border);flex:0 0 auto">
+      <input type="search" id="order-search-input" oninput="renderOrderSearch()" autocomplete="off"
+        placeholder="客戶名稱、手機、地點、PM、人員、備註…"
+        style="width:100%;padding:.7rem .9rem;border:1.5px solid var(--border);border-radius:.75rem;font-size:1rem;box-sizing:border-box">
+      <div id="order-search-count" style="font-size:.78rem;color:var(--text-light);margin-top:.4rem"></div>
+    </div>
+    <div class="modal-scroll" id="order-search-results" style="padding:.75rem 1rem"></div>
+  </div>
+</div>
+
 <!-- ===== EXPENSE FORM MODAL ===== -->
 <div class="modal-overlay hidden" id="expense-modal">
   <div class="modal-sheet">
@@ -1259,6 +1277,7 @@
   const STAFF_LIST = ['Sherry','之曦','小劉','聖哲','修緣','Kid','阿龍','小李','子軒','Shane','子儀','小凡','外包-阿國','外包-大郭'];
 
   // ---------- State ----------
+  const NEW_API_URL  = 'https://gxedgcqfsgmmabzycbfa.supabase.co/functions/v1/storeapp-api';   // v4.9 後台搬 Supabase：網址寫死，不再讀各裝置的 mw_api_url
   let API_URL        = '';
   let PASSCODE       = '';
   let currentPin     = '';
@@ -1321,7 +1340,7 @@
 
   // ---------- Init ----------
   window.addEventListener('load', () => {
-    API_URL = localStorage.getItem('mw_api_url') || '';
+    API_URL = NEW_API_URL;
     _loadPool(); // 還原上次的待命人力池狀態
     showScreen(API_URL ? 'login-screen' : 'setup-screen');
   });
@@ -1416,7 +1435,7 @@
   function saveSetup() {
     const url = document.getElementById('api-url-input').value.trim();
     if (!url) { showToast('請輸入 API 網址', 'error'); return; }
-    if (!url.includes('script.google.com')) { showToast('網址格式不正確', 'error'); return; }
+    if (!url.includes('script.google.com') && !url.includes('.supabase.co/functions/v1/')) { showToast('網址格式不正確', 'error'); return; }
     localStorage.setItem('mw_api_url', url);
     API_URL = url;
     showToast('設定已儲存', 'success');
@@ -1502,7 +1521,7 @@
     setTimeout(() => el.style.animation = '', 450);
   }
   function logout() {
-    PASSCODE = ''; currentPin = ''; selectedUser = ''; allOrders = [];
+    PASSCODE = ''; currentPin = ''; selectedUser = ''; allOrders = []; _srchOrders = null;
     bigPrintOnlyMode = false; document.body.classList.remove('bp-only');
     updatePinDisplay();
     const finBtn = document.getElementById('finance-nav-btn');
@@ -4120,6 +4139,88 @@
       showLoading(false);
       showToast('❌ ' + err.message, 'error');
     }
+  }
+
+  // ===== v4.9 訂單搜尋（跨月份；用 getAllOrders 的結果在前端篩）=====
+  let _srchOrders = null;
+  const _SRCH_FIELDS = ['clientName','clientPhone','clientEmail','venue','hall','pmName','staff','notes','eventType','decoStyle','date'];
+  const _SRCH_MAX = 50;
+  function _srchNorm(v) { return String(v == null ? '' : v).toLowerCase().replace(/[\s\-]/g, ''); }
+
+  async function showOrderSearch() {
+    if (bigPrintOnlyMode) return;
+    const input = document.getElementById('order-search-input');
+    input.value = '';
+    document.getElementById('order-search-modal').classList.remove('hidden');
+    renderOrderSearch();
+    setTimeout(() => input.focus(), 80);
+    try {
+      const res  = await fetch(`${API_URL}?action=getAllOrders&code=${PASSCODE}`);
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || '讀取失敗');
+      _srchOrders = data.orders || [];
+    } catch (err) {
+      if (!_srchOrders) { document.getElementById('order-search-count').textContent = '❌ 訂單載入失敗：' + err.message; return; }
+      showToast('訂單清單更新失敗，顯示的是上一次的結果', 'warning');
+    }
+    renderOrderSearch();
+  }
+
+  function closeOrderSearch() {
+    document.getElementById('order-search-modal').classList.add('hidden');
+  }
+
+  function renderOrderSearch() {
+    const box   = document.getElementById('order-search-results');
+    const count = document.getElementById('order-search-count');
+    if (!_srchOrders) { count.textContent = '訂單載入中…'; box.innerHTML = ''; return; }
+    const q = _srchNorm(document.getElementById('order-search-input').value);
+    if (!q) { count.textContent = '全部 ' + _srchOrders.length + ' 筆訂單（所有月份），輸入關鍵字開始找'; box.innerHTML = ''; return; }
+    // 手機在試算表裡可能被吃掉開頭的 0，所以純數字的關鍵字再用「去掉開頭 0」比一次
+    const q0 = /^\d+$/.test(q) ? q.replace(/^0+/, '') : '';
+    const hits = _srchOrders.filter(o =>
+      _SRCH_FIELDS.some(f => _srchNorm(o[f]).includes(q)) ||
+      (q0.length >= 4 && _srchNorm(o.clientPhone).includes(q0))
+    ).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    count.textContent = hits.length
+      ? '找到 ' + hits.length + ' 筆' + (hits.length > _SRCH_MAX ? '，只列出最新的 ' + _SRCH_MAX + ' 筆，請再多打幾個字' : '')
+      : '找不到符合的訂單';
+    const wd = ['日','一','二','三','四','五','六'];
+    box.innerHTML = hits.slice(0, _SRCH_MAX).map(o => {
+      const d  = String(o.date || '');
+      const dt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T00:00:00') : null;
+      const place = [o.venue, o.hall].filter(Boolean).map(x => esc(String(x))).join(' ');
+      const line2 = [place, o.pmName ? 'PM ' + esc(String(o.pmName)) : ''].filter(Boolean).join('｜');
+      const line3 = [o.clientPhone ? '📱 ' + esc(String(o.clientPhone)) : '', o.clientEmail ? '✉️ ' + esc(String(o.clientEmail)) : ''].filter(Boolean).join('　');
+      return `<div class="expense-card" style="cursor:pointer" onclick="openOrderFromSearch('${esc(String(o.id))}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
+          <div style="font-weight:700">${esc(String(o.clientName || '（未命名）'))}</div>
+          <div>${makeTypeTag(String(o.eventType || ''))}</div>
+        </div>
+        <div style="font-size:.85rem;color:var(--text-light);margin-top:.25rem">📅 ${esc(d) || '（無日期）'}${dt && !isNaN(dt) ? '（週' + wd[dt.getDay()] + '）' : ''}</div>
+        ${line2 ? `<div style="font-size:.85rem;margin-top:.2rem">${line2}</div>` : ''}
+        ${line3 ? `<div style="font-size:.8rem;color:var(--text-light);margin-top:.2rem">${line3}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  async function openOrderFromSearch(orderId) {
+    const hit = (_srchOrders || []).find(o => String(o.id) === String(orderId));
+    const m   = hit && /^(\d{4})-(\d{2})/.exec(String(hit.date || ''));
+    if (!m) { showToast('這筆訂單沒有正確的日期，無法跳到它的月份', 'error'); return; }
+    closeOrderSearch();
+    const y = parseInt(m[1], 10), mo = parseInt(m[2], 10);
+    if (y !== currentYear || mo !== currentMonth) {
+      currentYear = y; currentMonth = mo;
+      updateMonthTitle();
+      allOrders = [];
+      renderOrders();
+      await refreshOrders();
+    } else if (!(allOrders || []).some(o => String(o.id) === String(orderId))) {
+      await refreshOrders();
+    }
+    if ((allOrders || []).some(o => String(o.id) === String(orderId))) return showDetail(orderId);
+    showToast('找不到這筆訂單（可能剛被刪除），請重新搜尋', 'error');
   }
 
 </script>
