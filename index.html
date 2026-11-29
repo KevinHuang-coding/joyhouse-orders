@@ -211,6 +211,29 @@
     .tag-business { background:#FFF3CD; color:#8B5E00; }
     .tag-other    { background:#ECFDF5; color:#10B981; }
     .tag-leave    { background:#FFFBEB; color:#D97706; }
+
+    /* v4.10 收款待補登提醒＋已銷單 */
+    .order-card.cancelled { border-left-color:#9CA3AF; opacity:.62; }
+    .order-card.cancelled .order-client { text-decoration:line-through; }
+    .tag-cancel { background:#F3F4F6; color:#6B7280; }
+    #payremind-nav-btn { position:relative; }
+    .pr-badge { position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#DC2626; color:#fff;
+      font-size:.68rem; font-weight:800; line-height:18px; text-align:center; box-sizing:border-box; pointer-events:none; }
+    .pr-sec-title { font-size:.95rem; font-weight:800; margin:.4rem 0 .5rem; }
+    .pr-cat { font-size:.82rem; font-weight:700; color:var(--text-mid); margin:.85rem 0 .35rem; }
+    .pr-row { display:flex; gap:.6rem; align-items:baseline; padding:.6rem .7rem; border:1px solid var(--border); border-radius:.6rem; margin-bottom:.35rem; cursor:pointer; background:#fff; }
+    .pr-row:active { background:#F9FAFB; }
+    .pr-row .d { flex:0 0 auto; font-weight:700; font-variant-numeric:tabular-nums; }
+    .pr-row .n { flex:1 1 auto; min-width:0; }
+    .pr-row .x { flex:0 0 auto; font-size:.75rem; color:#B91C1C; white-space:nowrap; }
+    .pr-row .v { color:var(--text-light); font-size:.8rem; }
+    .pr-more { background:none; border:none; color:#2563EB; font-size:.82rem; padding:.2rem 0 .4rem; cursor:pointer; }
+    .pr-skip { font-size:.78rem; color:var(--text-light); margin-top:.9rem; }
+    .pr-skip summary { cursor:pointer; }
+    .pr-note { font-size:.8rem; color:var(--text-mid); line-height:1.6; margin-top:1rem; }
+    .pr-ack { width:100%; margin-top:.9rem; padding:.8rem; border:none; border-radius:.75rem; background:var(--primary, #1F2937); color:#fff; font-size:.95rem; font-weight:700; cursor:pointer; }
+    .pr-none { display:flex; align-items:center; gap:.4rem; font-size:.82rem; color:var(--text-mid); margin-top:.45rem; cursor:pointer; }
+    .pr-cancel-note { background:#F3F4F6; color:#374151; border-radius:.6rem; padding:.55rem .7rem; font-size:.8rem; line-height:1.5; margin-bottom:.6rem; }
     .tag-lunch    { background:#FFF7ED; color:#EA580C; }
     .tag-dinner   { background:#EFF6FF; color:#2563EB; }
     .tag-evening  { background:#FFF3CD; color:#8B5E00; }
@@ -952,6 +975,7 @@
     <div class="main-header-top">
       <div class="header-brand">🏠 滿屋設計店務</div>
       <div class="header-actions">
+        <button class="header-btn" id="payremind-nav-btn" onclick="showPayRemind()" title="收款待補登" style="display:none">🔔<span class="pr-badge" id="payremind-badge" style="display:none"></span></button>
         <button class="header-btn" id="finance-nav-btn" onclick="showFinanceScreen()" title="每月收入支出" style="display:none">💰</button>
         <button class="header-btn" id="bigprint-nav-btn" onclick="showBigPrintScreen()" title="大圖輸出紀錄" style="display:none">🖼️</button>
         <button class="header-btn" id="search-nav-btn" onclick="showOrderSearch()" title="訂單搜尋">🔍</button>
@@ -969,7 +993,8 @@
       <div class="stat-item"><div class="stat-num" id="stat-wedding">0</div><div class="stat-label">婚禮場</div></div>
       <div class="stat-item"><div class="stat-num" id="stat-business">0</div><div class="stat-label">商業場</div></div>
       <div class="stat-item"><div class="stat-num" id="stat-other">0</div><div class="stat-label">其他</div></div>
-      <div class="stat-item"><div class="stat-num" id="stat-leave">0</div><div class="stat-label">人員休</div></div>
+      <div class="stat-item"><div class="stat-num" id="stat-leave">0</div><div class="stat-label">行程/人員休</div></div>
+      <div class="stat-item"><div class="stat-num" id="stat-cancel">0</div><div class="stat-label">已銷單</div></div>
     </div>
   </div>
   <div class="filter-tabs">
@@ -977,7 +1002,8 @@
     <button class="filter-tab" data-filter="婚禮場" onclick="setFilter(this)">💒 婚禮</button>
     <button class="filter-tab" data-filter="商業場" onclick="setFilter(this)">🏢 商業</button>
     <button class="filter-tab" data-filter="其他"   onclick="setFilter(this)">✨ 其他</button>
-    <button class="filter-tab" data-filter="人員休" onclick="setFilter(this)">😴 人員休</button>
+    <button class="filter-tab" data-filter="人員休" onclick="setFilter(this)">😴 行程/人員休</button>
+    <button class="filter-tab" data-filter="已銷單" onclick="setFilter(this)">🚫 已銷單</button>
   </div>
   <div class="orders-list" id="orders-list"></div>
   <button class="fab" onclick="showAddOrder()" title="新增場次">＋</button>
@@ -1002,7 +1028,7 @@
         </div>
       </div>
       <div class="form-field">
-        <label class="form-label">客戶名稱<span class="required">*</span></label>
+        <label class="form-label" id="f-client-label">客戶名稱<span class="required">*</span></label>
         <input type="text" class="form-input" id="f-client" placeholder="例：陳小姐、王先生">
       </div>
       <div class="form-field">
@@ -1019,7 +1045,8 @@
           <label class="radio-item"><input type="radio" name="eventType" value="婚禮場" checked><span class="radio-label">💒 婚禮場</span></label>
           <label class="radio-item"><input type="radio" name="eventType" value="商業場"><span class="radio-label">🏢 商業場</span></label>
           <label class="radio-item"><input type="radio" name="eventType" value="其他"><span class="radio-label">✨ 其他</span></label>
-          <label class="radio-item"><input type="radio" name="eventType" value="人員休"><span class="radio-label">😴 人員休</span></label>
+          <label class="radio-item"><input type="radio" name="eventType" value="人員休"><span class="radio-label">😴 行程/人員休</span></label>
+          <label class="radio-item" id="et-cancel-item" style="display:none"><input type="radio" name="eventType" value="已銷單"><span class="radio-label">🚫 已銷單</span></label>
         </div>
       </div>
     </div>
@@ -1176,6 +1203,17 @@
       <button class="modal-close" onclick="closeBpForm()">✕</button>
     </div>
     <div class="modal-scroll" id="bigprint-form-body" style="padding:1rem"></div>
+  </div>
+</div>
+
+<!-- ===== v4.10 收款待補登提醒 ===== -->
+<div class="modal-overlay hidden" id="payremind-modal">
+  <div class="modal-sheet" style="height:85vh">
+    <div class="modal-header">
+      <div class="modal-title" id="payremind-title">收款待補登</div>
+      <button class="modal-close" onclick="closePayRemind()">✕</button>
+    </div>
+    <div class="modal-scroll" id="payremind-body" style="padding:.75rem 1rem 1.25rem"></div>
   </div>
 </div>
 
@@ -1418,8 +1456,10 @@
       : [];
     renderStaffTags();
     updateWeekday();
+    _etCancelVisible(true);   // v4.10 只有既有訂單能改成已銷單
     const et = document.querySelector(`input[name="eventType"][value="${order.eventType}"]`);
     if (et) et.checked = true;
+    _onEventTypeChange();
     const mt = document.querySelector(`input[name="mealType"][value="${order.mealType}"]`);
     if (mt) mt.checked = true;
     updateComparisonTrigger();
@@ -1486,6 +1526,7 @@
           showScreen('main-screen');
           updateMonthTitle();
           await refreshOrders();
+          loadPayRemind(true);   // v4.10 每週第一次登入跳收款待補登
         }
       } else {
         pinError('驗證碼錯誤，請確認已點選正確帳號');
@@ -1522,6 +1563,7 @@
   }
   function logout() {
     PASSCODE = ''; currentPin = ''; selectedUser = ''; allOrders = []; _srchOrders = null;
+    _prOrders = null; _prResult = null; _prBadge(); _prBellShow(false); closePayRemind();
     bigPrintOnlyMode = false; document.body.classList.remove('bp-only');
     updatePinDisplay();
     const finBtn = document.getElementById('finance-nav-btn');
@@ -1587,11 +1629,12 @@
       ? monthOrders : monthOrders.filter(o => o.eventType === currentFilter);
     filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
 
-    document.getElementById('stat-total').textContent    = monthOrders.length;
+    document.getElementById('stat-total').textContent    = monthOrders.filter(o => o.eventType !== '人員休' && o.eventType !== '已銷單').length;   // v4.10 行程與已銷單不算場次
     document.getElementById('stat-wedding').textContent  = monthOrders.filter(o => o.eventType === '婚禮場').length;
     document.getElementById('stat-business').textContent = monthOrders.filter(o => o.eventType === '商業場').length;
     document.getElementById('stat-other').textContent    = monthOrders.filter(o => o.eventType === '其他').length;
     document.getElementById('stat-leave').textContent    = monthOrders.filter(o => o.eventType === '人員休').length;
+    document.getElementById('stat-cancel').textContent   = monthOrders.filter(o => o.eventType === '已銷單').length;
 
     const list = document.getElementById('orders-list');
     if (filtered.length === 0) {
@@ -1625,7 +1668,8 @@
   function makeTypeTag(et) {
     if (et === '婚禮場') return '<span class="tag tag-wedding">💒 婚禮場</span>';
     if (et === '商業場') return '<span class="tag tag-business">🏢 商業場</span>';
-    if (et === '人員休') return '<span class="tag tag-leave">😴 人員休</span>';
+    if (et === '人員休') return '<span class="tag tag-leave">😴 行程/人員休</span>';
+    if (et === '已銷單') return '<span class="tag tag-cancel">🚫 已銷單</span>';
     return `<span class="tag tag-other">✨ ${esc(et)}</span>`;
   }
   function makeMealTag(mt) {
@@ -1693,7 +1737,7 @@
     const client        = document.getElementById('f-client').value.trim();
     const clientPhone   = document.getElementById('f-client-phone').value.trim();
     const clientEmail   = document.getElementById('f-client-email').value.trim();
-    const eventType     = document.querySelector('input[name="eventType"]:checked').value;
+    let   eventType     = document.querySelector('input[name="eventType"]:checked').value;
     const venue         = document.getElementById('f-venue').value.trim();
     const hall          = document.getElementById('f-hall').value.trim();
     const mealType      = document.querySelector('input[name="mealType"]:checked').value;
@@ -1703,7 +1747,9 @@
     const notes         = document.getElementById('f-notes').value.trim();
 
     if (!date)   { showToast('請選擇訂單日期', 'error'); return; }
-    if (!client && eventType !== '人員休') { showToast('請輸入客戶名稱', 'error'); return; }
+    // v4.10 防呆 5：行程/人員休的名稱可空白，只限有選人員時
+    if (!client && !(eventType === '人員休' && selectedStaff.length > 0)) { showToast(eventType === '人員休' ? '請輸入行程名稱，或選擇休假人員' : '請輸入客戶名稱', 'error'); return; }
+    { const _g = _typeGuard(eventType, client); if (_g === null) return; eventType = _g; }
 
     // 人力不足提示（提交前再提示一次，但不阻擋）
     const req = parseInt(staffRequired) || 0;
@@ -1747,6 +1793,7 @@
       const data = await res.json();
       if (data.success) {
         showToast(isEditing ? '✅ 訂單已更新！' : '✅ 場次訂單新增成功！', 'success');
+        loadPayRemind(false);
         editingOrderId = null;
         clearForm();
         showMain();
@@ -1816,6 +1863,7 @@
     document.getElementById('f-notes').value     = '';
     _restoreDecoStyle('');
     document.querySelector('input[name="eventType"][value="婚禮場"]').checked = true;
+    _etCancelVisible(false); _onEventTypeChange();
     document.querySelector('input[name="mealType"][value="午宴"]').checked    = true;
     selectedStaff = [];
     renderStaffTags();
@@ -2208,9 +2256,10 @@
         </div>
       </div>` : ''}
 
-      <!-- 收款資訊區塊 -->
-      <div class="payment-section">
+      <!-- 收款資訊區塊（v4.10 行程/人員休隱藏）-->
+      <div class="payment-section"${order.eventType === '人員休' ? ' style="display:none"' : ''}>
         <div class="payment-section-title">💳 收款資訊（可重複修改）</div>
+        ${order.eventType === '已銷單' ? `<div class="pr-cancel-note">🚫 這張已銷單（原類型：${esc(order.cancelFromType || '－')}）。有沒收的訂金請登記實際付款日；沒有款項請勾「此筆無款項」。</div>` : ''}
         <div class="payment-block">
           <div class="payment-block-title">💵 訂金</div>
           <div class="payment-field"><label>金額</label><input type="number" id="pay-dep-amount" value="${esc(order.depositAmount)}" placeholder="例：5000"></div>
@@ -2221,6 +2270,7 @@
           <div class="payment-field"><label>發票拍照</label><div style="flex:1">
             <label class="invoice-photo-btn">📷 拍照上傳<input type="file" accept="image/*" capture="environment" id="dep-invoice-file" style="display:none" onchange="handleInvoicePhoto(this,'deposit')"></label>
             <span id="dep-invoice-link">${depInvLink}</span></div></div>
+          <label class="pr-none"><input type="checkbox" id="pay-dep-none" ${order.depositNone ? 'checked' : ''}> 此筆無款項（不列入追款提醒）</label>
         </div>
 
         <!-- v3.5 額外（分期）訂金 -->
@@ -2237,6 +2287,7 @@
           <div class="payment-field"><label>發票拍照</label><div style="flex:1">
             <label class="invoice-photo-btn">📷 拍照上傳<input type="file" accept="image/*" capture="environment" id="fin-invoice-file" style="display:none" onchange="handleInvoicePhoto(this,'final')"></label>
             <span id="fin-invoice-link">${finInvLink}</span></div></div>
+          <label class="pr-none"><input type="checkbox" id="pay-fin-none" ${order.finalNone ? 'checked' : ''}> 此筆無款項（不列入追款提醒）</label>
         </div>
         <button class="payment-save-btn" onclick="savePayment('${esc(id)}')">💾 儲存收款資訊</button>
       </div>
@@ -2595,7 +2646,7 @@
     const wd  = order.weekday || ['日','一','二','三','四','五','六'][dt.getDay()];
     const cardClass = order.eventType === '婚禮場' ? 'wedding'
                     : order.eventType === '商業場' ? 'business'
-                    : order.eventType === '人員休'  ? 'leave' : 'other';
+                    : order.eventType === '人員休'  ? 'leave' : order.eventType === '已銷單' ? 'cancelled' : 'other';
     const typeTag = makeTypeTag(order.eventType);
     const mealTag = makeMealTag(order.mealType);
     const req    = parseInt(order.staffRequired) || 0;
@@ -2661,7 +2712,7 @@
           ${order.venue    ? `<div class="order-venue">📍 ${esc(order.venue)}</div>` : ''}
           ${order.pmName   ? `<div class="order-pm">PM：${esc(order.pmName)}</div>` : ''}
           ${order.decoStyle? `<div class="order-deco">🎨 ${esc(order.decoStyle)}</div>` : ''}
-          ${payLines}
+          ${order.eventType === '人員休' ? '' : payLines}
           <div class="card-staff-row"
                data-order-id="${esc(String(order.id))}"
                data-date="${esc(order.date)}"
@@ -2973,7 +3024,9 @@
       finalLast5:      document.getElementById('pay-fin-last5').value.trim(),
       finalInvoice5:   document.getElementById('pay-fin-inv5').value.trim(),
       finalInvoicePhoto: _finInvoicePhoto,
-      extraDeposits:   _extraDeposits
+      extraDeposits:   _extraDeposits,
+      depositNone:     !!(document.getElementById('pay-dep-none') || {}).checked,   // v4.10
+      finalNone:       !!(document.getElementById('pay-fin-none') || {}).checked
     };
     showLoading(true, '儲存收款資訊...');
     try {
@@ -2983,6 +3036,7 @@
       if (!data.success) throw new Error(data.error || '儲存失敗');
       const order = allOrders.find(o => String(o.id) === String(id));
       if (order) Object.assign(order, payment);
+      _prAfterPayment(id, payment);
       showLoading(false);
       showToast('✅ 收款資訊已儲存', 'success');
     } catch(err) {
@@ -3345,6 +3399,7 @@
         </div>
         <div style="font-size:.8rem;font-weight:700;color:var(--text-mid);margin:.85rem .15rem .4rem">📊 帳面營收 · 依場次月份（看營收 YoY）</div>
         <div>${typeCards}</div>
+        <div style="font-size:.8rem;color:var(--text-mid);margin:.5rem .15rem 0">🚫 本月已銷單 <b>${data.cancelledCount || 0}</b> 筆（不計入場次；只計已登記付款日的款項，歸到原類型）</div>
 
         <div class="finance-summary-card" style="background:linear-gradient(135deg,#065F46,#047857);margin-top:1.1rem">
           <div class="finance-summary-title">💵 ${y}年${m}月 · 本月實際入帳現金流</div>
@@ -3370,7 +3425,7 @@
         <p style="font-size:.74rem;color:var(--text-light);margin-top:.7rem;line-height:1.6">
           📊 <b>帳面營收</b>：訂單的「場次月份」落在本月就整筆計入（不論款項何時收到），給總監看營收成長 YoY。<br>
           💵 <b>實際入帳現金流</b>：依每筆訂金/尾款 PM 填的「實際付款日」歸月，反映本月真正進帳的現金。<br>
-          訂金已含分期訂金；人員休不計。
+          訂金已含分期訂金；行程/人員休不計；已銷單只計已登記付款日的款項（歸到原類型）。
         </p>`;
     } catch(err) {
       el.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--danger)">載入失敗：${esc(err.message)}</div>`;
@@ -3989,11 +4044,12 @@
     if (src === null) return;
     const list = (src || [])
       .filter(o => o.eventType !== '人員休')
-      .filter(o => ((o.eventType === '婚禮場' || o.eventType === '商業場') ? o.eventType : '其他') === typeKey)
+      .filter(o => { const t = o.eventType === '已銷單' ? String(o.cancelFromType || '') : o.eventType; return ((t === '婚禮場' || t === '商業場') ? t : '其他') === typeKey; })
       .map(o => {
-        let dep = numv(o.depositAmount);
-        (o.extraDeposits || []).forEach(x => { dep += numv(x.amount); });
-        return { id:o.id, name:o.clientName, date:o.date, deposit:dep, final:numv(o.finalAmount) };
+        const cx = o.eventType === '已銷單';   // v4.10 已銷單只計已登記付款日的款項（同後端 getMonthlyIncome）
+        let dep = (!cx || o.depositPaidDate) ? numv(o.depositAmount) : 0;
+        (o.extraDeposits || []).forEach(x => { if (!cx || (x && x.paidDate)) dep += numv(x.amount); });
+        return { id:o.id, name:(cx ? '🚫 ' : '') + (o.clientName || ''), date:o.date, deposit:dep, final:(!cx || o.finalPaidDate) ? numv(o.finalAmount) : 0 };
       })
       .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
     const icon  = typeKey === '婚禮場' ? '💒' : typeKey === '商業場' ? '🏢' : '📦';
@@ -4221,6 +4277,257 @@
     }
     if ((allOrders || []).some(o => String(o.id) === String(orderId))) return showDetail(orderId);
     showToast('找不到這筆訂單（可能剛被刪除），請重新搜尋', 'error');
+  }
+
+  // ===== v4.10 收款未登記提醒（規則見 payremind_rules.js，原樣嵌入）=====
+  // 收款未登記提醒・判斷規則（店務APP v4.10｜Claude Code 軍師 2026-11-29）
+  // 依 Code交接_店務APP_收款未登記登入提醒_spec_20261129.md 第 2、3、9 節。
+  // 純函式、不碰畫面：build_frontend_v410.js 把整個檔案原樣嵌進 index.html；Node 也能 require 它跑正式資料試算（wtest/payremind_dryrun.js）。
+  // 訂單物件＝新後端 getAllOrders 回傳的格式。日期一律台北時間的 'YYYY-MM-DD' 字串比較。
+  var PayRemind = (function () {
+    var CFG = {
+      REMIND_FROM: '2026-10-01',   // 主公 2026-11-29 拍板：先從 10/1 起；12/5 再決定要不要拉到 8/1
+      FINAL_GRACE_DAYS: 8,          // B：活動日 ≤ 今天 − 8 天（活動已過一週以上）
+      LIST_LIMIT: 10,               // 每類先列最舊的 10 筆
+      // 2.1 行程紀錄字樣（客戶名稱含任一就略過，不提醒）——日後要加字樣改這裡
+      SKIP_WORDS: ['撤', '諮詢', '取貨', '歸還', '拿', '整理', '場勘', '取消'],
+      // 9.4 防呆 4：選婚禮場／商業場／其他，但單名含這些字樣 → 存檔前問要不要改成行程
+      TRIP_WORDS: ['撤', '諮詢', '取貨', '歸還', '整理', '場勘'],
+      // 3. PM 欄寫法 → 帳號（英文不分大小寫）。PM 欄寫的就是帳號名稱時直接對到，不必列在這裡
+      PM_ALIAS: { 'SH': 'Sherry', '珮瑩': 'Pei-ying', '嚕嚕': 'Lulu', '嚕': 'Lulu', 'Kid': 'Kid', '修齊': '修齊', 'Erin': 'Erin', '之曦': '之曦', '胡之曦': '之曦' },
+      ACCOUNTS: ['Erin', 'Kevin', 'Kid', 'Lulu', 'Pei-ying', 'Sherry', '之曦', '修齊'],   // 收得到提醒的帳號（不含大圖專用、數位小編）
+      OWNER: 'Kid',                               // 未指定 PM 的單由 Kid 補登
+      WATCHERS: ['Kevin', 'Lulu', 'Pei-ying'],    // 未指定 PM 的單知會這三位
+      MUTED: ['數位小編'],                        // 不跳提醒（大圖專用帳號另由前台 bigPrintOnlyMode 擋）
+      LEAVE: '人員休', CANCELLED: '已銷單'
+    };
+    var TPE = 8 * 3600 * 1000, DAY = 86400000;
+    function ymd(ms) { var d = new Date(ms + TPE); return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+    function todayTpe(nowMs) { return ymd(nowMs == null ? Date.now() : nowMs); }
+    function addDays(dateStr, n) { return ymd(Date.parse(dateStr + 'T00:00:00Z') - TPE + n * DAY); }
+    function daysBetween(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / DAY); }
+    // 本週起點＝台北時間週一 00:00（回那天的日期字串）
+    function weekKey(nowMs) { var t = todayTpe(nowMs), dow = new Date(t + 'T00:00:00Z').getUTCDay(); return addDays(t, -((dow + 6) % 7)); }
+
+    function str(v) { return v == null ? '' : String(v); }
+    function amt(v) { return parseFloat(str(v).replace(/[^0-9.]/g, '')) || 0; }
+    function extras(o) { return Array.isArray(o.extraDeposits) ? o.extraDeposits.filter(Boolean) : []; }
+    // 「有沒有收到」與財務頁 getMonthlyIncome 同口徑：看實際付款日（訂金、分期訂金 paidDate、尾款）
+    function depositPaid(o) { return !!str(o.depositPaidDate) || extras(o).some(function (x) { return !!str(x.paidDate); }); }
+    function finalPaid(o) { return !!str(o.finalPaidDate); }
+    function anyPayment(o) {   // 「已登記任何款項」：金額或付款日任一有填（防呆 2、掛旗略過用）
+      return amt(o.depositAmount) > 0 || !!str(o.depositPaidDate) || amt(o.finalAmount) > 0 || !!str(o.finalPaidDate) ||
+        extras(o).some(function (x) { return amt(x.amount) > 0 || !!str(x.paidDate); });
+    }
+    function hasWord(s, words) { s = str(s); for (var i = 0; i < words.length; i++) if (s.indexOf(words[i]) >= 0) return words[i]; return ''; }
+    // 風格只有掛旗（每一段都含「掛旗」）才算掛旗單；「極致白金+舞台掛旗」這種主佈置＋掛旗不算
+    function flagOnly(style) {
+      var parts = str(style).split(/[+＋、,，\/／&＆]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      return parts.length > 0 && parts.every(function (x) { return x.indexOf('掛旗') >= 0; });
+    }
+    function tripReason(o) {   // 回略過原因；不是行程紀錄回 ''
+      var w = hasWord(o.clientName, CFG.SKIP_WORDS);
+      if (w) return '單名含「' + w + '」';
+      if (flagOnly(o.decoStyle) && !anyPayment(o)) return '掛旗單、無款項';
+      return '';
+    }
+    var ALIAS = {};
+    Object.keys(CFG.PM_ALIAS).forEach(function (k) { ALIAS[k.toLowerCase()] = CFG.PM_ALIAS[k]; });
+    CFG.ACCOUNTS.forEach(function (a) { if (!ALIAS[a.toLowerCase()]) ALIAS[a.toLowerCase()] = a; });
+    // PM 欄（自由文字）→ 帳號陣列；「Kid 珮瑩」「kid&珮瑩」「Kid+珮瑩」拆開各自對
+    function pmAccounts(pm) {
+      var out = [];
+      str(pm).split(/[\s&＆+＋、,，\/／]+/).forEach(function (tok) {
+        var a = ALIAS[tok.trim().toLowerCase()];
+        if (a && CFG.ACCOUNTS.indexOf(a) >= 0 && out.indexOf(a) < 0) out.push(a);
+      });
+      return out;
+    }
+    // 單筆判斷：{kind:'A'|'B'|'AB'|'C', days, skip:原因} 或 null（不提醒）
+    function classify(o, today) {
+      var t = str(o.eventType), date = str(o.date).slice(0, 10);
+      if (t === CFG.LEAVE) return null;   // 行程/人員休：不提醒、也不算「已自動略過」
+      if (t === CFG.CANCELLED) {          // 已銷單：補了付款日，或勾了任一「此筆無款項」就算處理過（不受起算日限制）
+        if (depositPaid(o) || finalPaid(o) || o.depositNone || o.finalNone) return null;
+        return { kind: 'C', days: /^\d{4}-\d{2}-\d{2}$/.test(date) ? daysBetween(date, today) : 0, skip: '' };
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < CFG.REMIND_FROM) return null;
+      var a = date < today && !depositPaid(o) && !finalPaid(o) && !o.depositNone;
+      var b = date <= addDays(today, -CFG.FINAL_GRACE_DAYS) && !finalPaid(o) && !o.finalNone;
+      if (!a && !b) return null;
+      return { kind: a && b ? 'AB' : a ? 'A' : 'B', days: daysBetween(date, today), skip: tripReason(o) };
+    }
+    // 某帳號登入後看到的內容
+    function build(orders, user, today) {
+      var res = { user: user, role: user === CFG.OWNER ? 'owner' : (CFG.WATCHERS.indexOf(user) >= 0 ? 'watcher' : ''),
+        own: { items: [], skipped: [] }, unassigned: { items: [], skipped: [] }, total: 0 };
+      if (!user || CFG.MUTED.indexOf(user) >= 0) return res;
+      (orders || []).forEach(function (o) {
+        if (!o || !o.id) return;
+        var c = classify(o, today); if (!c) return;
+        var accts = pmAccounts(o.pmName), it = { order: o, kind: c.kind, days: c.days, skip: c.skip, pms: accts };
+        var bucket = accts.indexOf(user) >= 0 ? res.own : (accts.length === 0 && res.role ? res.unassigned : null);
+        if (!bucket) return;
+        (c.skip ? bucket.skipped : bucket.items).push(it);
+      });
+      var byDate = function (x, y) { return str(x.order.date).localeCompare(str(y.order.date)) || str(x.order.clientName).localeCompare(str(y.order.clientName)); };
+      [res.own, res.unassigned].forEach(function (b) { b.items.sort(byDate); b.skipped.sort(byDate); });
+      res.total = res.own.items.length + res.unassigned.items.length;
+      return res;
+    }
+    return { CFG: CFG, todayTpe: todayTpe, weekKey: weekKey, addDays: addDays, pmAccounts: pmAccounts, classify: classify, build: build,
+      anyPayment: anyPayment, tripReason: tripReason, flagOnly: flagOnly, hasWord: hasWord };
+  })();
+  if (typeof module !== 'undefined' && module.exports) module.exports = PayRemind;
+
+  const _PR_SEEN = 'mw_payremind_seen_';   // localStorage：<前綴><帳號> = 本週週一日期（按過「知道了」）
+  let _prOrders = null, _prResult = null, _prExpand = {};
+  function _prLsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function _prLsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function _prBellShow(on) { const b = document.getElementById('payremind-nav-btn'); if (b) b.style.display = on ? 'flex' : 'none'; }
+  function _prBadge() {
+    const el = document.getElementById('payremind-badge'); if (!el) return;
+    const n = _prResult ? _prResult.total : 0;
+    el.textContent = n > 99 ? '99+' : String(n);
+    el.style.display = n > 0 ? 'block' : 'none';
+  }
+  function _prRecalc() {
+    _prResult = PayRemind.build(_prOrders || [], selectedUser, PayRemind.todayTpe());
+    _prBadge();
+    if (!document.getElementById('payremind-modal').classList.contains('hidden')) renderPayRemind();
+  }
+  // 登入後（autoPopup=true）與存檔後呼叫；讀不到資料就安靜跳過，不影響其他功能
+  async function loadPayRemind(autoPopup) {
+    if (bigPrintOnlyMode || !selectedUser || PayRemind.CFG.MUTED.indexOf(selectedUser) >= 0) { _prBellShow(false); return; }
+    _prBellShow(true);
+    const who = selectedUser;
+    try {
+      const res  = await fetch(`${API_URL}?action=getAllOrders&code=${PASSCODE}`);
+      const data = await res.json();
+      if (!data.success || who !== selectedUser) return;
+      _prOrders = data.orders || [];
+    } catch (e) { return; }
+    _prRecalc();
+    if (autoPopup && _prResult.total > 0 && _prLsGet(_PR_SEEN + who) !== PayRemind.weekKey()) showPayRemind();
+  }
+  function showPayRemind() {
+    if (!_prResult) { showToast('收款提醒載入中，請稍候', 'warning'); return; }
+    _prExpand = {};
+    renderPayRemind();
+    document.getElementById('payremind-modal').classList.remove('hidden');
+  }
+  function closePayRemind() { document.getElementById('payremind-modal').classList.add('hidden'); }
+  function ackPayRemind() { _prLsSet(_PR_SEEN + selectedUser, PayRemind.weekKey()); closePayRemind(); }
+  function _prMMDD(d) { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? m[1] + '/' + m[2] : '－'; }
+  function _prRow(it) {
+    const o = it.order;
+    const extra = it.kind === 'C' ? '' : (it.kind === 'A' ? '' : '已過 ' + it.days + ' 天');
+    const place = [o.venue, o.hall].filter(Boolean).map(x => esc(String(x))).join(' ');
+    const who = it.pms && it.pms.length ? '' : (o.pmName ? '（PM：' + esc(String(o.pmName)) + '）' : '');
+    return `<div class="pr-row" onclick="openOrderFromRemind('${esc(String(o.id))}')">
+      <span class="d">${_prMMDD(o.date)}</span>
+      <span class="n">${esc(String(o.clientName || '（未命名）'))}${place ? ' <span class="v">' + place + '</span>' : ''}${who ? ' <span class="v">' + who + '</span>' : ''}</span>
+      ${extra ? '<span class="x">' + extra + '</span>' : ''}
+    </div>`;
+  }
+  function _prCats(bucket, sec) {
+    const CATS = [['AB', '訂金、尾款都未登記'], ['A', '活動已結束，訂金尚未登記'], ['B', '活動結束超過一週，尾款尚未登記'], ['C', '已銷單，請確認要不要登記金流']];
+    const LIM = PayRemind.CFG.LIST_LIMIT;
+    return CATS.map(([k, label]) => {
+      const list = bucket.items.filter(it => it.kind === k);
+      if (!list.length) return '';
+      const key = sec + k, all = !!_prExpand[key];
+      const shown = all ? list : list.slice(0, LIM);
+      return `<div class="pr-cat">${label}（${list.length} 筆）</div>${shown.map(_prRow).join('')}` +
+        (list.length > LIM && !all ? `<button class="pr-more" onclick="_prExpand['${key}']=true;renderPayRemind()">看全部 ${list.length} 筆 ▾</button>` : '');
+    }).join('');
+  }
+  function _prSkipped(list) {
+    if (!list.length) return '';
+    return `<details class="pr-skip"><summary>已自動略過行程紀錄 ${list.length} 筆</summary>` +
+      list.map(it => `<div style="padding:.15rem 0">${_prMMDD(it.order.date)}　${esc(String(it.order.clientName || '（未命名）'))}　<span style="opacity:.75">${esc(it.skip)}</span></div>`).join('') + '</details>';
+  }
+  function renderPayRemind() {
+    const r = _prResult; if (!r) return;
+    const own = r.own, un = r.unassigned;
+    let title = '收款待補登';
+    const parts = [];
+    if (own.items.length) parts.push(`<div class="pr-sec-title">你負責的場次有 ${own.items.length} 筆</div>` + _prCats(own, 'o'));
+    if (un.items.length) {
+      const h = r.role === 'owner' ? `未指定 PM 的場次有 ${un.items.length} 筆，由你負責補登` : `未指定 PM 的場次有 ${un.items.length} 筆，由 ${PayRemind.CFG.OWNER} 補登中`;
+      parts.push(`<div class="pr-sec-title" style="${own.items.length ? 'margin-top:1.4rem;padding-top:.9rem;border-top:1px solid var(--border)' : ''}">${h}</div>` + _prCats(un, 'u'));
+    }
+    if (own.items.length && !un.items.length) title = '收款待補登｜你負責的場次有 ' + own.items.length + ' 筆';
+    else if (!own.items.length && un.items.length) title = '收款待補登｜未指定 PM 的場次';
+    else if (r.total) title = '收款待補登｜共 ' + r.total + ' 筆';
+    document.getElementById('payremind-title').textContent = title;
+    const skipped = own.skipped.concat(un.skipped);
+    document.getElementById('payremind-body').innerHTML =
+      (parts.length ? parts.join('') : '<div style="text-align:center;padding:2rem 0;color:var(--text-light)">🎉 目前沒有待補登的收款</div>') +
+      _prSkipped(skipped) +
+      (parts.length ? '<div class="pr-note">點任一筆可直接進收款頁登記。若這張單沒有訂金或尾款，請在收款頁勾「此筆無款項」。</div>' : '') +
+      '<button class="pr-ack" onclick="ackPayRemind()">知道了，本週不再提醒</button>';
+  }
+  async function openOrderFromRemind(orderId) {
+    const hit = (_prOrders || []).find(o => String(o.id) === String(orderId));
+    const m   = hit && /^(\d{4})-(\d{2})/.exec(String(hit.date || ''));
+    if (!m) { showToast('這筆訂單沒有正確的日期，無法跳到它的月份', 'error'); return; }
+    closePayRemind();
+    const y = parseInt(m[1], 10), mo = parseInt(m[2], 10);
+    if (y !== currentYear || mo !== currentMonth) {
+      currentYear = y; currentMonth = mo;
+      updateMonthTitle();
+      allOrders = [];
+      renderOrders();
+      await refreshOrders();
+    } else if (!(allOrders || []).some(o => String(o.id) === String(orderId))) {
+      await refreshOrders();
+    }
+    if ((allOrders || []).some(o => String(o.id) === String(orderId))) return showDetail(orderId);
+    showToast('找不到這筆訂單（可能剛被刪除），請按 🔔 重新整理', 'error');
+  }
+  function _prAfterPayment(id, payment) {   // 收款存檔成功後，清單與紅點立刻更新
+    const o = (_prOrders || []).find(x => String(x.id) === String(id));
+    if (o) { Object.assign(o, payment); _prRecalc(); }
+  }
+
+  // ===== v4.10 類型改版：已銷單只能由既有訂單改、防呆 1–5 =====
+  function _etCancelVisible(on) {
+    const el = document.getElementById('et-cancel-item'); if (el) el.style.display = on ? '' : 'none';
+  }
+  function _onEventTypeChange() {
+    const t = (document.querySelector('input[name="eventType"]:checked') || {}).value;
+    const lb = document.getElementById('f-client-label');
+    if (lb) lb.innerHTML = t === '人員休' ? '行程名稱／人員<span class="required">*</span>' : '客戶名稱<span class="required">*</span>';
+  }
+  document.querySelectorAll('input[name="eventType"]').forEach(r => r.addEventListener('change', _onEventTypeChange));
+  // 存檔前的類型防呆；回 null＝不要存，否則回最後要存的類型
+  function _typeGuard(eventType, client) {
+    const old = editingOrderId ? (allOrders || []).find(o => String(o.id) === String(editingOrderId)) : null;
+    const oldType = old ? String(old.eventType || '') : '';
+    if (eventType === '已銷單') {                                         // 防呆 1
+      if (!old) { showToast('新建單不能直接選「已銷單」，請先建單再改成已銷單', 'error'); return null; }
+      if (oldType !== '已銷單' && !confirm('確定把「' + (client || '這張單') + '」改成「已銷單」嗎？\n\n原類型「' + (oldType || '－') + '」會保留下來，修改記錄會記下是誰改的。\n已銷單不計入場次數；已登記付款日的款項仍照實計入。')) return null;
+      return eventType;
+    }
+    if (['婚禮場', '商業場', '其他'].indexOf(eventType) >= 0) {          // 防呆 4
+      const w = PayRemind.hasWord(client, PayRemind.CFG.TRIP_WORDS);
+      if (w && confirm('「' + client + '」含「' + w + '」，看起來是行程（撤場、諮詢、取貨…）。\n\n按「確定」改成「行程/人員休」\n按「取消」不用，照「' + eventType + '」存')) {
+        eventType = '人員休';
+        const r = document.querySelector('input[name="eventType"][value="人員休"]'); if (r) { r.checked = true; _onEventTypeChange(); }
+      }
+    }
+    if (eventType === '人員休') {
+      if (old && oldType !== '人員休' && PayRemind.anyPayment(old)) {   // 防呆 2
+        showToast('這張單已登記款項，不能改成行程/人員休；若是取消請選「已銷單」', 'error'); return null;
+      }
+      const filled = [];                                                  // 防呆 3（餐別有預設值，不列入）
+      if (_getDecoStyleValue()) filled.push('佈置款式');
+      if (document.getElementById('f-hall').value.trim()) filled.push('廳別');
+      if ((parseInt(document.getElementById('f-staff-req').value) || 0) > 0) filled.push('所需人力');
+      if (filled.length && !confirm('這張有場次資料（' + filled.join('、') + '），確定是行程嗎？\n\n行程/人員休不計入場次數、不會有收款區。')) return null;
+    }
+    return eventType;
   }
 
 </script>
