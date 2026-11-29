@@ -2977,7 +2977,7 @@
     };
     showLoading(true, '儲存收款資訊...');
     try {
-      const body = { action:'updatePayment', code:PASSCODE, id, payment };
+      const body = { action:'updatePayment', code:PASSCODE, user:selectedUser, id, payment };
       const res  = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(body) });
       const data = await res.json();
       if (!data.success) throw new Error(data.error || '儲存失敗');
