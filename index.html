@@ -810,6 +810,8 @@
       body.dt-split[data-right="finance-screen"]       #finance-screen,
       body.dt-split[data-right="order-cost-screen"]    #order-cost-screen,
       body.dt-split[data-right="income-detail-screen"] #income-detail-screen,
+      body.dt-split[data-right="me-screen"]            #me-screen,
+      body.dt-split[data-right="hr-screen"]            #hr-screen,
       body.dt-split[data-right="bigprint-screen"]      #bigprint-screen {
         display: flex !important; grid-column: 2; grid-row: 1; height: 100dvh; overflow: hidden;
       }
@@ -823,7 +825,9 @@
       body.dt-split #finance-screen .finance-content,
       body.dt-split #order-cost-screen .detail-body,
       body.dt-split #income-detail-screen .detail-body,
-      body.dt-split #bigprint-screen .detail-body { overflow-y: auto; }
+      body.dt-split #bigprint-screen .detail-body,
+      body.dt-split #me-screen .detail-body,
+      body.dt-split #hr-screen .detail-body { overflow-y: auto; }
       /* 詳情/財務在桌機並排時返回鈕無用 → 隱藏；訂單成本/入帳明細需返回財務 → 保留 */
       body.dt-split #detail-screen .back-btn,
       body.dt-split #finance-screen .back-btn { display: none; }
@@ -844,6 +848,60 @@
         color: var(--text-light); font-size: 1rem; font-weight: 600;
       }
     }
+    /* v4.11 打卡差勤 */
+    .field-toggle { display:block; width:100%; margin-top:.9rem; padding:.7rem; background:transparent; border:1.5px dashed rgba(255,255,255,.45); border-radius:1rem; color:#fff; font-size:.95rem; font-weight:700; cursor:pointer; }
+    #field-names { margin-top:.75rem; }
+    .pt-show { display:none !important; }
+    body.pt-only .pt-show { display:inline-block !important; }
+    body.pt-only .pt-hide { display:none !important; }
+    .hr-empty { color:var(--text-light); font-size:.88rem; padding:.6rem 0; }
+    .hr-note { font-size:.78rem; color:var(--text-mid); line-height:1.6; margin-top:.6rem; }
+    .hr-sub { font-size:.78rem; color:var(--text-light); }
+    .hr-warn { color:#B91C1C; }
+    .hr-ok, .hr-on { color:#15803D; font-weight:700; }
+    .hr-status { font-size:.95rem; font-weight:700; margin:.1rem 0 .6rem; }
+    .hr-pay { display:flex; gap:1rem; align-items:center; font-size:.9rem; margin-bottom:.6rem; }
+    .hr-pay label { display:flex; align-items:center; gap:.25rem; }
+    .hr-big { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
+    .hr-big button { padding:1.15rem .5rem; font-size:1.1rem; font-weight:800; border-radius:1rem; cursor:pointer; }
+    .hr-in { background:var(--primary); color:#fff; border:1.5px solid var(--primary); }
+    .hr-out { background:#fff; color:var(--primary); border:1.5px solid var(--border); }
+    .hr-today { margin-top:.7rem; }
+    .hr-line { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; padding:.4rem 0; border-top:1px solid var(--bg); font-size:.9rem; }
+    .hr-k { color:var(--text-light); width:2.4rem; }
+    .hr-tbl .num, .hr-line .num { font-variant-numeric:tabular-nums; }
+    .hr-badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:.75rem; white-space:nowrap; font-weight:600; }
+    .hr-b-in, .hr-s-ok { background:#E3F1E5; color:#1F6B34; }
+    .hr-b-out { background:#E6EEFB; color:#234F95; }
+    .hr-b-wait, .hr-s-wait { background:#FDF0D3; color:#8A5A00; }
+    .hr-b-fix, .hr-s-x { background:#EEE; color:#555; }
+    .hr-s-no { background:#FDE8E8; color:#B3261E; }
+    .hr-btn { padding:.5rem .9rem; border-radius:.6rem; border:1.5px solid var(--border); background:#fff; color:var(--primary); font-size:.85rem; font-weight:700; cursor:pointer; }
+    .hr-btn.hr-primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .hr-btn.hr-sm { padding:.3rem .65rem; font-size:.78rem; }
+    .hr-form { display:grid; grid-template-columns:1fr 1fr; gap:.6rem .75rem; margin-top:.75rem; }
+    .hr-form .full { grid-column:1/-1; }
+    .hr-edit { padding-top:.75rem; border-top:1px dashed var(--border); }
+    .hr-cap { font-size:.78rem; color:var(--text-light); margin-top:.9rem; }
+    .hr-req { display:flex; gap:.5rem; align-items:flex-start; padding:.55rem 0; border-top:1px solid var(--bg); font-size:.88rem; line-height:1.5; }
+    .hr-req .grow { flex:1; min-width:0; }
+    .hr-hd { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
+    .hr-hd .detail-section-title { margin-bottom:.5rem; }
+    .hr-row { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+    .hr-site { padding:.6rem 0; border-top:1px solid var(--bg); font-size:.9rem; }
+    .hr-site .hr-row { margin-top:.4rem; }
+    .hr-month { width:auto !important; padding:.35rem .5rem !important; font-size:.82rem !important; margin:0 0 .5rem !important; }
+    .hr-num { width:5.5rem !important; padding:.35rem .5rem !important; margin:0 !important; }
+    .hr-inline { width:auto !important; margin:0 !important; padding:.35rem .5rem !important; font-size:.82rem !important; }
+    .hr-hl { border:1.5px solid #E7C47D; }
+    .hr-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:.4rem; }
+    .hr-tbl { width:100%; min-width:560px; border-collapse:collapse; font-size:.82rem; }
+    .hr-tbl th { text-align:left; color:var(--text-light); font-weight:600; font-size:.75rem; padding:.35rem .3rem; white-space:nowrap; }
+    .hr-tbl td { padding:.45rem .3rem; border-top:1px solid var(--bg); vertical-align:top; }
+    .hr-tbl tfoot td { border-top:2px solid var(--border); font-weight:700; }
+    .hr-tbl .nw { white-space:nowrap; }
+    .hr-tbl tr.hr-off td { color:var(--text-light); }
+    @media (max-width:480px) { .hr-form { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -935,11 +993,12 @@
       <button class="user-btn" ontouchstart="event.preventDefault();selectUser('Kid')" onclick="selectUser('Kid')">Kid</button>
       <button class="user-btn" ontouchstart="event.preventDefault();selectUser('Erin')" onclick="selectUser('Erin')">Erin</button>
       <button class="user-btn" ontouchstart="event.preventDefault();selectUser('修齊')" onclick="selectUser('修齊')">修齊</button>
-      <!-- v4.7 2026-11-09 主公指示隱藏仲威/小李（後台 USER_CODES 仍保留，要恢復只需取消註解）
+      <!-- v4.11 2026-12-09 spec 4.8：仲威、小李取消隱藏 -->
       <button class="user-btn" ontouchstart="event.preventDefault();selectUser('仲威')" onclick="selectUser('仲威')">仲威</button>
       <button class="user-btn" ontouchstart="event.preventDefault();selectUser('小李')" onclick="selectUser('小李')">小李</button>
-      -->
     </div>
+    <button class="field-toggle" id="field-toggle" onclick="toggleFieldNames()" style="display:none">外勤夥伴 ▾</button>
+    <div class="user-grid" id="field-names" style="display:none"></div>
   </div>
   <div class="pin-section" id="pin-section" style="display:none">
     <div class="user-greeting" id="user-greeting">👋 請輸入驗證碼</div>
@@ -976,6 +1035,8 @@
       <div class="header-brand">🏠 滿屋設計店務</div>
       <div class="header-actions">
         <button class="header-btn" id="payremind-nav-btn" onclick="showPayRemind()" title="收款待補登" style="display:none">🔔<span class="pr-badge" id="payremind-badge" style="display:none"></span></button>
+        <button class="header-btn" id="me-nav-btn" onclick="showMeScreen()" title="我的打卡" style="display:none">👤</button>
+        <button class="header-btn" id="hr-nav-btn" onclick="showHrScreen()" title="人事（打卡出勤）" style="display:none">🧑‍💼</button>
         <button class="header-btn" id="finance-nav-btn" onclick="showFinanceScreen()" title="每月收入支出" style="display:none">💰</button>
         <button class="header-btn" id="bigprint-nav-btn" onclick="showBigPrintScreen()" title="大圖輸出紀錄" style="display:none">🖼️</button>
         <button class="header-btn" id="search-nav-btn" onclick="showOrderSearch()" title="訂單搜尋">🔍</button>
@@ -1192,8 +1253,56 @@
   <div class="sub-header">
     <button class="back-btn" onclick="backFromBigPrint()">‹</button>
     <h2>🖼️ 大圖輸出紀錄</h2>
+    <button class="sub-header-action" id="bp-me-btn" onclick="showMeScreen()" style="display:none">👤 我的打卡</button>
   </div>
   <div class="detail-body" id="bigprint-body"></div>
+</div>
+<!-- ===== v4.11 我的（打卡）／人事 ===== -->
+<div class="screen" id="me-screen">
+  <div class="sub-header">
+    <button class="back-btn pt-hide" onclick="backFromMe()">‹</button>
+    <h2>👤 我的打卡</h2>
+    <button class="sub-header-action" onclick="_hrMe=null;renderMePage()" title="重新讀取">↻</button>
+    <button class="sub-header-action pt-show" onclick="logout()">登出</button>
+  </div>
+  <div class="detail-body" id="me-body"></div>
+</div>
+<div class="screen" id="hr-screen">
+  <div class="sub-header">
+    <button class="back-btn" onclick="backFromHr()">‹</button>
+    <h2>🧑‍💼 人事</h2>
+  </div>
+  <div class="detail-body" id="hr-body"></div>
+</div>
+<div class="modal-overlay hidden" id="hr-out-modal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">🚗 外勤打卡</div>
+      <button class="modal-close" onclick="closeOutModal()">✕</button>
+    </div>
+    <div class="modal-scroll" style="padding:1rem">
+      <div class="hr-note" id="hr-out-msg" style="margin:0 0 .8rem"></div>
+      <label class="form-label">今天在哪一場？</label>
+      <select class="form-input" id="hr-out-sel" onchange="_hrOutSel()"></select>
+      <div id="hr-out-other" style="display:none;margin-top:.7rem"><label class="form-label">事由（選「其他」時必填，例：採買、送貨、場勘）</label><input class="form-input" id="hr-out-reason" maxlength="200"></div>
+      <div class="hr-row" style="margin-top:1rem"><button class="hr-btn hr-primary" onclick="hrOutSubmit()">送出打卡</button><button class="hr-btn" onclick="closeOutModal()">取消，這次不打卡</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay hidden" id="hr-pin-modal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="hr-pin-title">修改登入密碼</div>
+      <button class="modal-close" onclick="closePinModal()">✕</button>
+    </div>
+    <div class="modal-scroll" style="padding:1rem">
+      <div class="hr-note" id="hr-pin-note" style="margin:0 0 .8rem"></div>
+      <label class="form-label">目前的密碼</label><input class="form-input" id="hr-pin-old" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">
+      <label class="form-label" style="margin-top:.7rem">新密碼（六位數字）</label><input class="form-input" id="hr-pin-new" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+      <label class="form-label" style="margin-top:.7rem">再輸入一次新密碼</label><input class="form-input" id="hr-pin-new2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+      <div class="hr-row" style="margin-top:1rem"><button class="hr-btn hr-primary" onclick="hrPinSubmit()">確定修改</button><button class="hr-btn" id="hr-pin-cancel" onclick="closePinModal()">取消</button></div>
+    </div>
+  </div>
 </div>
 <!-- 大圖輸出 新增/編輯 modal -->
 <div class="modal-overlay hidden" id="bigprint-modal">
@@ -1312,12 +1421,12 @@
   // ================================================
 
   // ---------- Constants ----------
-  const STAFF_LIST = ['Sherry','之曦','小劉','聖哲','修緣','Kid','阿龍','小李','子軒','Shane','子儀','小凡','外包-阿國','外包-大郭'];
+  const STAFF_LIST = ['Sherry','之曦','小劉','聖哲','修緣','Kid','阿龍','小李','子軒','Shane','子儀','小凡','外包-阿國','外包-大郭','幼幼','Woody','小靜','小夫','立哥','Sandy','Eason','阿軒'];   // v4.11 補上實際有排場的 8 位
 
   // ---------- State ----------
   const NEW_API_URL  = 'https://gxedgcqfsgmmabzycbfa.supabase.co/functions/v1/storeapp-api';   // v4.9 後台搬 Supabase：網址寫死，不再讀各裝置的 mw_api_url
   let API_URL        = '';
-  const APP_VER      = '4.10';   // v4.10a：每次呼叫後端都帶版本；後端發現版本太舊會要求重新整理（storeapp-api D15）
+  const APP_VER      = '4.11';   // v4.10a：每次呼叫後端都帶版本；後端發現版本太舊會要求重新整理（storeapp-api D15）
   (function () {
     const _f = window.fetch.bind(window);
     const _isApi = u => typeof u === 'string' && !!API_URL && u.indexOf(API_URL) === 0;
@@ -1341,6 +1450,7 @@
   let currentPin     = '';
   let selectedUser   = '';
   let bigPrintOnlyMode = false;   // v4.3 受限帳號（仲威/小李）只能用大圖輸出紀錄
+  let punchOnlyMode = false, _hrFlags = {}, _pendingLogin = null;   // v4.11 外勤夥伴（punch_only）只能用「我的」頁
   let editingOrderId       = null;
   let _editingOriginalDate = '';   // 編輯訂單時記錄原始日期，供改期衝突檢查使用
   let currentYear    = new Date().getFullYear();
@@ -1401,6 +1511,7 @@
     API_URL = NEW_API_URL;
     _loadPool(); // 還原上次的待命人力池狀態
     showScreen(API_URL ? 'login-screen' : 'setup-screen');
+    _loadFieldNames();   // v4.11 登入頁「外勤夥伴」名單
   });
 
   // ---------- Screen ----------
@@ -1413,12 +1524,12 @@
     if (card) card.classList.add('selected');
   }
 
-  const RIGHT_SCREENS = ['detail-screen','finance-screen','order-cost-screen','income-detail-screen','bigprint-screen'];
+  const RIGHT_SCREENS = ['detail-screen','finance-screen','order-cost-screen','income-detail-screen','bigprint-screen','me-screen','hr-screen'];
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     const isRight = RIGHT_SCREENS.indexOf(id) >= 0;
-    const split = !bigPrintOnlyMode && _isDesktop() && (id === 'main-screen' || isRight);
+    const split = !bigPrintOnlyMode && !punchOnlyMode && _isDesktop() && (id === 'main-screen' || isRight);
     document.body.classList.toggle('dt-split', split);
     if (split) {
       if (isRight) {
@@ -1435,7 +1546,7 @@
   window.addEventListener('resize', function () {
     const anyActive = ['main-screen'].concat(RIGHT_SCREENS)
       .some(function (id) { return document.getElementById(id).classList.contains('active'); });
-    if (anyActive) document.body.classList.toggle('dt-split', _isDesktop());
+    if (anyActive) document.body.classList.toggle('dt-split', _isDesktop() && !bigPrintOnlyMode && !punchOnlyMode);
   });
 
   function showMain() {
@@ -1529,6 +1640,25 @@
         updatePinDisplay();
         document.getElementById('pin-error').textContent = '';
         showLoading(false);
+        _hrFlags = { hrAdmin: !!data.hrAdmin, hrStaff: !!data.hrStaff };
+        if (data.pinMustChange) { _pendingLogin = data; openPinModal(true); return; }   // v4.11 第一次登入（或共用碼）先改密碼
+        await _enterApp(data);
+      } else {
+        pinError('驗證碼錯誤，請確認已點選正確帳號');
+        showLoading(false);
+      }
+    } catch (e) { pinError('連線失敗，請確認網路'); showLoading(false); }
+  }
+
+  // v4.11：原 verifyPin 成功後的進入流程（原碼原樣），外勤夥伴另走「我的」頁
+  async function _enterApp(data) {
+    punchOnlyMode = !!data.punchOnly;
+    document.body.classList.toggle('pt-only', punchOnlyMode);
+    if (punchOnlyMode) {
+      bigPrintOnlyMode = false; document.body.classList.remove('bp-only');
+      ['finance-nav-btn', 'bigprint-nav-btn'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+      _hrNavSync(); showMeScreen(); return;
+    }
         bigPrintOnlyMode = !!data.bigprintOnly;
         const finBtn = document.getElementById('finance-nav-btn');
         const bpBtn  = document.getElementById('bigprint-nav-btn');
@@ -1548,11 +1678,7 @@
           await refreshOrders();
           loadPayRemind(true);   // v4.10 每週第一次登入跳收款待補登
         }
-      } else {
-        pinError('驗證碼錯誤，請確認已點選正確帳號');
-        showLoading(false);
-      }
-    } catch (e) { pinError('連線失敗，請確認網路'); showLoading(false); }
+        _hrNavSync();
   }
 
   // ---------- User Select ----------
@@ -1585,6 +1711,7 @@
     PASSCODE = ''; currentPin = ''; selectedUser = ''; allOrders = []; _srchOrders = null;
     _prOrders = null; _prResult = null; _prBadge(); _prBellShow(false); closePayRemind();
     bigPrintOnlyMode = false; document.body.classList.remove('bp-only');
+    punchOnlyMode = false; document.body.classList.remove('pt-only'); _hrReset();   // v4.11
     updatePinDisplay();
     const finBtn = document.getElementById('finance-nav-btn');
     if (finBtn) finBtn.style.display = 'none';
@@ -2402,6 +2529,355 @@
     if (!str) return '';
     return String(str)
       .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  //   v4.11 打卡・差勤第一期（後端 storeapp-api 第 8 版 D16）｜Claude Code 軍師 2026-12-09
+  //   底稿＝南坡萬廠務APP v4.23／v4.24 差勤前台（附錄 C），改成滿屋：多據點＋外勤選場次、沒有班表、
+  //   一天多段、進位後時數、計時／計件、改密碼、外勤夥伴（punch_only）只看得到「我的」。
+  //   跳脫一律用全域 esc()（南坡萬踩雷 6）；背景查詢不寫頁面狀態變數（踩雷 5，本版沒有登入提醒）。
+  // ════════════════════════════════════════════════════════════════
+  const HR_FRONT_ADMINS = ['Kevin', 'Lulu'];   // 與後端 HR_ADMINS 同步；真正權限以後端為準
+  let _hrMe = null, _hrReq = null, _hrMeBusy = false, _hrMeMonth = '', _hrFixOpen = false, _hrPayMode = '', _hrOrigin = 'main';
+  let _hrBoard = null, _hrBBusy = false, _hrBMonth = '', _hrBUser = '', _hrEdit = '', _hrOut = null, _hrPinForced = false, _fieldNames = null;
+  const _hE = v => esc(v == null ? '' : String(v));
+  const _hrIsAdmin = () => HR_FRONT_ADMINS.indexOf(selectedUser) >= 0;
+  async function _hrApi(body) {
+    try {
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({}, body, { code: PASSCODE, user: selectedUser })) });
+      return await res.json();
+    } catch (e) { return { ok: false, error: '連線失敗，請確認網路' }; }
+  }
+  function _hrIsMobile() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent || '')); }
+  function _hrDev() { try { let d = localStorage.getItem('joy_dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('joy_dev', d); } return d; } catch (e) { return ''; } }
+  function _hrLoc() { return new Promise(res => { if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }), () => res(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }); }); }
+  const _hrHm = m => (m === '' || m == null) ? '—' : (Math.floor(m / 60) + ' 小時' + (m % 60 ? ' ' + (m % 60) + ' 分' : ''));
+  const _hrHr = h => (h === '' || h == null) ? '—' : Number(h).toFixed(1);
+  function _hrBadge(v) {
+    if (!v) return '';
+    const c = v === '補登' ? 'fix' : v === '外勤' ? 'out' : v === '待確認' ? 'wait' : 'in';
+    return '<span class="hr-badge hr-b-' + c + '">' + _hE(v) + '</span>';
+  }
+
+  // ── 登入頁「外勤夥伴」：名單由後端 hrLoginNames 提供（只回啟用中的外勤夥伴帳號名）──
+  async function _loadFieldNames() {
+    try { const r = await (await fetch(API_URL + '?action=hrLoginNames')).json(); if (r && r.ok) { _fieldNames = r.names || []; _renderFieldNames(); } } catch (e) {}
+  }
+  function _renderFieldNames() {
+    const box = document.getElementById('field-names'), btn = document.getElementById('field-toggle'); if (!box || !btn) return;
+    const n = _fieldNames || [];
+    btn.style.display = n.length ? '' : 'none';
+    if (box.style.display === 'none') btn.textContent = '外勤夥伴（' + n.length + ' 位）▾';
+    box.innerHTML = n.map(u => '<button class="user-btn" data-u="' + _hE(u) + '" onclick="selectUser(this.dataset.u)">' + _hE(u) + '</button>').join('');
+  }
+  function toggleFieldNames() {
+    const box = document.getElementById('field-names'), btn = document.getElementById('field-toggle'); if (!box) return;
+    const open = box.style.display === 'none';
+    box.style.display = open ? 'grid' : 'none';
+    btn.textContent = open ? '外勤夥伴 ▴' : '外勤夥伴（' + ((_fieldNames || []).length) + ' 位）▾';
+    if (open) _loadFieldNames();
+  }
+
+  // ── 登入後 ──
+  function _hrNavSync() {
+    const me = document.getElementById('me-nav-btn'), hr = document.getElementById('hr-nav-btn'), bp = document.getElementById('bp-me-btn');
+    if (me) me.style.display = (_hrFlags.hrStaff && !punchOnlyMode && !bigPrintOnlyMode) ? 'flex' : 'none';
+    if (hr) hr.style.display = (_hrFlags.hrAdmin && !punchOnlyMode && !bigPrintOnlyMode) ? 'flex' : 'none';
+    if (bp) bp.style.display = (_hrFlags.hrStaff && bigPrintOnlyMode) ? '' : 'none';
+  }
+  function _hrReset() {
+    _hrFlags = {}; _pendingLogin = null; _hrMe = null; _hrReq = null; _hrBoard = null; _hrEdit = ''; _hrFixOpen = false; _hrPayMode = ''; _hrMeMonth = ''; _hrBMonth = ''; _hrOut = null;
+    closeOutModal(); closePinModal(true); _hrNavSync();
+  }
+
+  // ── 👤 我的 ──
+  function showMeScreen() {
+    _hrOrigin = bigPrintOnlyMode ? 'bigprint' : 'main';
+    _hrMe = null; showScreen('me-screen'); renderMePage();
+  }
+  function backFromMe() {
+    if (punchOnlyMode) { logout(); return; }
+    if (_hrOrigin === 'bigprint') { showScreen('bigprint-screen'); return; }
+    showMain();
+  }
+  async function hrMeLoad(month) {
+    if (month !== undefined) _hrMeMonth = month;
+    _hrMeBusy = true;
+    const [r, q] = await Promise.all([_hrApi({ action: 'hrMe', month: _hrMeMonth }), _hrApi({ action: 'hrReqList' })]);
+    _hrMeBusy = false;
+    if (!r || !r.ok) { _hrMe = { failed: true, error: (r && r.error) || '讀取失敗' }; renderMePage(); return; }
+    _hrMe = r; _hrReq = q && q.ok ? q : null; _hrMeMonth = r.month;
+    renderMePage();
+  }
+  function _hrDaysTable(days, admin) {
+    if (!days || !days.length) return '<div class="hr-empty">這個月還沒有打卡紀錄</div>';
+    let sumMin = 0, sumPaid = 0, miss = 0;
+    days.forEach(d => { if (d.workMin === '') miss++; else { sumMin += d.workMin; sumPaid += d.paidHours; } });
+    const rows = days.map(d => {
+      const where = [d.sites, d.refs].filter(Boolean).join('｜');
+      const segs = (d.segs || []).length > 1 ? (d.segs || []).map(g => g.in + '〜' + g.out).join('、') : '';
+      const note = [d.flags.join('、'), segs ? '分段 ' + segs : '', d.payMode && d.payMode !== '計時' ? d.payMode : ''].filter(Boolean).join('｜');
+      return '<tr><td class="nw">' + _hE(d.date.slice(5)) + '</td><td>' + _hE(d.inTs || '—') + '</td><td>' + _hE(d.outTs || '—') + '</td><td class="nw">' + _hrHm(d.workMin) + '</td>'
+        + '<td class="num"><b>' + _hrHr(d.paidHours) + '</b></td><td>' + _hrBadge(d.verify) + (where ? ' <span class="hr-sub">' + _hE(where) + '</span>' : '') + '</td>'
+        + '<td class="hr-sub' + (d.flags.length ? ' hr-warn' : '') + '">' + _hE(note) + '</td></tr>';
+    }).join('');
+    return '<div class="hr-scroll"><table class="hr-tbl"><thead><tr><th>日期</th><th>上班</th><th>下班</th><th>實際工時</th><th>計薪時數</th><th>地點／場次</th><th>備註</th></tr></thead><tbody>' + rows + '</tbody>'
+      + '<tfoot><tr><td colspan="3">合計</td><td class="nw">' + _hrHm(sumMin) + '</td><td class="num"><b>' + sumPaid.toFixed(1) + '</b></td><td colspan="2" class="hr-sub' + (miss ? ' hr-warn' : '') + '">' + (miss ? miss + ' 天缺卡未計，' + (admin ? '等同仁補登' : '請送補登申請') : '') + '</td></tr></tfoot></table></div>'
+      + '<div class="hr-note">計薪時數＝每日實際工時以半小時為單位，滿 15 分進位、未滿 15 分捨去（例：4 小時 10 分 → 4.0；4 小時 15 分 → 4.5）。</div>';
+  }
+  function renderMePage() {
+    const body = document.getElementById('me-body'); if (!body) return;
+    if (!_hrMe) { body.innerHTML = '<div class="hr-empty">載入中…</div>'; if (!_hrMeBusy) hrMeLoad(); return; }
+    if (_hrMe.failed) { body.innerHTML = '<div class="detail-section"><div class="hr-empty">讀取失敗：' + _hE(_hrMe.error) + '</div><button class="hr-btn" onclick="_hrMe=null;renderMePage()">重試</button></div>'; return; }
+    const m = _hrMe, me = m.me;
+    const pinSec = '<div class="detail-section"><div class="detail-section-title">🔑 登入密碼</div><button class="hr-btn" onclick="openPinModal(false)">修改密碼</button></div>';
+    if (!me || me.status === '停用') { body.innerHTML = '<div class="detail-section"><div class="hr-empty">你目前不在打卡名單內。需要打卡請找 Kevin 或 Lulu 在「人事」頁設定。</div></div>' + pinSec; return; }
+    const tp = m.todayPunches || [], lp = m.lastPunch;
+    const onDuty = lp && lp.kind === '上班';
+    const status = onDuty ? '🟢 上班中（' + (lp.date === m.today ? '' : lp.date.slice(5) + ' ') + lp.ts.slice(11, 16) + ' 起' + (lp.inSite ? '・' + lp.site : (lp.refLabel ? '・' + lp.refLabel : '')) + '）' : '⚪ 目前沒有上班中';
+    if (!_hrPayMode) _hrPayMode = me.payDefault || '計時';
+    const payPick = me.payChoice ? '<div class="hr-pay">這次上班：' + ['計時', '計件'].map(x => '<label><input type="radio" name="hrPay" value="' + x + '"' + (_hrPayMode === x ? ' checked' : '') + ' onchange="_hrPayMode=this.value"> ' + x + '</label>').join('') + '</div>' : '';
+    const list = tp.map(x => '<div class="hr-line"><span class="hr-k">' + _hE(x.kind) + '</span><b class="num">' + _hE(x.ts.slice(11, 16)) + '</b>' + _hrBadge(x.verify)
+      + '<span class="hr-sub">' + _hE([x.payMode && x.kind === '上班' && x.payMode !== '計時' ? x.payMode : '', x.refLabel, x.reason, x.inSite ? '' : x.why].filter(Boolean).join('｜')) + '</span></div>').join('');
+    const q = _hrReq;
+    const fix = _hrFixOpen ? '<div class="hr-form">'
+      + '<div><label class="form-label">補哪一種卡 *</label><select class="form-input" id="hrFFix"><option>上班</option><option>下班</option></select></div>'
+      + '<div><label class="form-label">日期 *</label><input class="form-input" type="date" id="hrFD" value="' + _hE(m.today) + '" max="' + _hE(m.today) + '"></div>'
+      + '<div><label class="form-label">實際時間 *</label><input class="form-input" type="time" id="hrFT"></div>'
+      + '<div class="full"><label class="form-label">漏打卡的原因 *</label><input class="form-input" id="hrFReason" maxlength="200"></div>'
+      + '<div class="full"><button class="hr-btn hr-primary" onclick="hrFixSubmit()">送出補登申請</button></div></div>' : '';
+    const mine = q && q.mine && q.mine.length ? '<div class="hr-cap">我的申請單</div>' + q.mine.slice(0, 12).map(x => '<div class="hr-req"><div class="grow">補登' + _hE(x.fixKind) + '卡 ' + _hE(String(x.dateFrom).slice(5)) + ' ' + _hE(x.timeFrom)
+      + (x.reason ? '<div class="hr-sub">' + _hE(x.reason) + '</div>' : '') + (x.status === '退回' && x.decideNote ? '<div class="hr-warn">退回原因：' + _hE(x.decideNote) + '</div>' : '')
+      + (x.status === '待審' ? '<div class="hr-sub">等 ' + _hE(x.route) + ' 審核</div>' : '') + '</div>' + _hrStBadge(x.status)
+      + (x.status === '待審' ? '<button class="hr-btn hr-sm" data-id="' + _hE(x.id) + '" onclick="hrReqCancel(this.dataset.id)">取消</button>' : '') + '</div>').join('') : '';
+    body.innerHTML = ''
+      + '<div class="detail-section"><div class="detail-section-title">👤 ' + _hE(me.name || me.username) + '｜' + _hE(m.today) + '</div>'
+      + '<div class="hr-status">' + status + '</div>' + payPick
+      + '<div class="hr-big"><button class="hr-in" onclick="hrDoPunch(\'上班\')">🟢 上班打卡</button><button class="hr-out" onclick="hrDoPunch(\'下班\')">🌙 下班打卡</button></div>'
+      + (list ? '<div class="hr-today">' + list + '</div>' : '')
+      + (!m.anySet ? '<div class="hr-warn hr-note">門市與倉庫的位置還沒設定，現在打卡會先標「待確認」。</div>' : '')
+      + '<div class="hr-note">請用手機打卡。按下打卡鈕時只取一次手機定位，不會持續追蹤。不在門市或倉庫時，選今天的場次即可。一天可以打很多段，工時各段相加。</div></div>'
+      + '<div class="detail-section"><div class="detail-section-title">🩹 漏打卡補登</div><button class="hr-btn' + (_hrFixOpen ? ' hr-primary' : '') + '" onclick="_hrFixOpen=!_hrFixOpen;renderMePage()">' + (_hrFixOpen ? '收起' : '＋ 申請補登') + '</button>' + fix + mine + '</div>'
+      + '<div class="detail-section"><div class="hr-hd"><div class="detail-section-title">📅 我的出勤</div><input class="form-input hr-month" type="month" value="' + _hE(m.month) + '" onchange="hrMeLoad(this.value)"></div>' + _hrDaysTable(m.days, false) + '</div>'
+      + pinSec;
+  }
+  async function hrDoPunch(kind) {
+    if (!_hrMe || !_hrMe.me) return;
+    if (!_hrIsMobile() && !confirm('請用手機打卡。\n電腦沒有 GPS，定位可能差到好幾公里，會被判成外勤。\n\n仍要用這台電腦打卡嗎？')) return;
+    const send = { action: 'hrPunch', kind, dev: _hrDev() };
+    if (kind === '上班' && _hrMe.me.payChoice) send.payMode = _hrPayMode || _hrMe.me.payDefault;
+    showLoading(true, '取得定位中，請稍候…');
+    let loc = null; try { loc = await _hrLoc(); } finally { showLoading(false); }
+    if (loc) { send.lat = loc.lat; send.lng = loc.lng; send.acc = Math.round(loc.acc); }
+    showLoading(true, kind + '打卡中…');
+    const r = await _hrApi(send);
+    showLoading(false);
+    if (r && r.needPinChange) { openPinModal(true); return; }
+    if (r && r.needReason) { _hrOut = { send, r, loc }; openOutModal(); return; }
+    _hrPunchDone(r, kind, loc);
+  }
+  function _hrPunchDone(r, kind, loc) {
+    if (!r || !r.ok) { showToast('❌ ' + ((r && r.error) || '打卡失敗'), 'error'); return; }
+    showToast('✅ ' + kind + '打卡 ' + r.ts.slice(11, 16) + '（' + r.verify + (loc ? '' : '｜沒有取得定位') + '）', 'success');
+    _hrMe = null; renderMePage();
+  }
+  // 外勤：選今天前後一天的場次，或「其他」＋事由
+  function openOutModal() {
+    const o = _hrOut; if (!o) return;
+    const sess = o.r.sessions || [], lp = _hrMe && _hrMe.lastPunch;
+    const pre = o.send.kind === '下班' && lp && lp.kind === '上班' && lp.ref ? lp.ref : '';
+    document.getElementById('hr-out-msg').textContent = o.r.error || '這次打卡不在門市或倉庫';
+    document.getElementById('hr-out-sel').innerHTML = '<option value="">請選擇</option>' + sess.map(s => '<option value="' + _hE(s.id) + '"' + (s.id === pre ? ' selected' : '') + '>' + _hE(s.date.slice(5) + '｜' + s.client + (s.venue ? '｜' + s.venue : '')) + '</option>').join('') + '<option value="__other">其他（填事由）</option>';
+    document.getElementById('hr-out-reason').value = '';
+    _hrOutSel();
+    document.getElementById('hr-out-modal').classList.remove('hidden');
+  }
+  function _hrOutSel() { const v = document.getElementById('hr-out-sel').value; document.getElementById('hr-out-other').style.display = v === '__other' ? '' : 'none'; }
+  function closeOutModal() { const el = document.getElementById('hr-out-modal'); if (el) el.classList.add('hidden'); }
+  async function hrOutSubmit() {
+    const o = _hrOut; if (!o) return;
+    const v = document.getElementById('hr-out-sel').value, why = document.getElementById('hr-out-reason').value.trim();
+    const send = Object.assign({}, o.send); delete send.ref; delete send.reason;
+    if (!v) { showToast('請選場次，或選「其他」並填事由', 'error'); return; }
+    if (v === '__other') { if (!why) { showToast('選「其他」要填事由', 'error'); return; } send.reason = why; } else send.ref = v;
+    showLoading(true, o.send.kind + '打卡中…');
+    const r = await _hrApi(send);
+    showLoading(false);
+    if (r && r.needReason) { _hrOut = { send: o.send, r, loc: o.loc }; openOutModal(); showToast(r.error || '請重新選擇', 'error'); return; }
+    closeOutModal(); _hrOut = null;
+    _hrPunchDone(r, o.send.kind, o.loc);
+  }
+  async function hrFixSubmit() {
+    const g = id => (document.getElementById(id) || {}).value || '';
+    const r = await _hrApi({ action: 'hrReqSave', type: '補登', fixKind: g('hrFFix'), dateFrom: g('hrFD'), timeFrom: g('hrFT'), reason: g('hrFReason').trim() });
+    if (!r || !r.ok) { showToast('❌ ' + ((r && r.error) || '送出失敗'), 'error'); return; }
+    showToast('✅ 已送出，等 ' + r.route + ' 審核', 'success'); _hrFixOpen = false; _hrMe = null; renderMePage();
+  }
+  async function hrReqCancel(id) {
+    if (!confirm('取消這張補登申請？')) return;
+    const r = await _hrApi({ action: 'hrReqCancel', id });
+    if (!r || !r.ok) { showToast('❌ ' + ((r && r.error) || '取消失敗'), 'error'); return; }
+    showToast('已取消', 'success'); _hrMe = null; renderMePage();
+  }
+  const _hrStBadge = s => '<span class="hr-badge hr-s-' + (s === '核准' ? 'ok' : s === '待審' ? 'wait' : s === '退回' ? 'no' : 'x') + '">' + _hE(s) + '</span>';
+
+  // ── 🔑 改密碼（第一次登入強制；之後在「我的」頁自己改）──
+  function openPinModal(forced) {
+    _hrPinForced = !!forced;
+    ['hr-pin-old', 'hr-pin-new', 'hr-pin-new2'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    document.getElementById('hr-pin-title').textContent = forced ? '第一次登入，請先修改密碼' : '修改登入密碼';
+    document.getElementById('hr-pin-note').textContent = forced ? '你的密碼是別人幫你設的（或和別人共用），改成只有你知道的六位數字才能繼續使用。' : '新密碼要六位數字，不能和舊的一樣。';
+    document.getElementById('hr-pin-cancel').textContent = forced ? '先登出' : '取消';
+    document.getElementById('hr-pin-modal').classList.remove('hidden');
+  }
+  function closePinModal(silent) {
+    const el = document.getElementById('hr-pin-modal'); if (!el) return;
+    const wasForced = _hrPinForced && !el.classList.contains('hidden');
+    el.classList.add('hidden'); _hrPinForced = false;
+    if (wasForced && !silent) logout();
+  }
+  async function hrPinSubmit() {
+    const g = id => (document.getElementById(id) || {}).value.trim();
+    const o = g('hr-pin-old'), n = g('hr-pin-new'), n2 = g('hr-pin-new2');
+    if (!/^\d{6}$/.test(n)) { showToast('新密碼要六位數字', 'error'); return; }
+    if (n !== n2) { showToast('兩次輸入的新密碼不一樣', 'error'); return; }
+    showLoading(true, '修改中…');
+    const r = await _hrApi({ action: 'changePin', oldPin: o, newPin: n });
+    showLoading(false);
+    if (!r || !r.ok) { showToast('❌ ' + ((r && r.error) || '修改失敗'), 'error'); return; }
+    PASSCODE = n;
+    const forced = _hrPinForced;
+    _hrPinForced = false; document.getElementById('hr-pin-modal').classList.add('hidden');
+    showToast('✅ 密碼已修改，下次請用新密碼登入', 'success');
+    if (forced && _pendingLogin) { const d = _pendingLogin; _pendingLogin = null; d.pinMustChange = false; await _enterApp(d); }
+    else if (forced && _hrMe) { _hrMe = null; renderMePage(); }
+  }
+
+  // ── 🧑‍💼 人事（只有 Kevin、Lulu）──
+  function showHrScreen() { _hrBoard = null; showScreen('hr-screen'); renderHrPage(); }
+  function backFromHr() { showMain(); }
+  async function hrBoardLoad(month) {
+    if (month !== undefined) _hrBMonth = month;
+    _hrBBusy = true;
+    const r = await _hrApi({ action: 'hrBoard', month: _hrBMonth });
+    _hrBBusy = false;
+    if (!r || !r.ok) { _hrBoard = { failed: true, error: (r && r.error) || '讀取失敗' }; renderHrPage(); return; }
+    _hrBoard = r; _hrBMonth = r.month;
+    renderHrPage();
+  }
+  function renderHrPage() {
+    const body = document.getElementById('hr-body'); if (!body) return;
+    if (!_hrIsAdmin()) { body.innerHTML = '<div class="detail-section"><div class="hr-empty">🔒 人事頁只有 Kevin、Lulu 能用</div></div>'; return; }
+    if (!_hrBoard) { body.innerHTML = '<div class="hr-empty">載入中…</div>'; if (!_hrBBusy) hrBoardLoad(); return; }
+    if (_hrBoard.failed) { body.innerHTML = '<div class="detail-section"><div class="hr-empty">讀取失敗：' + _hE(_hrBoard.error) + '</div><button class="hr-btn" onclick="_hrBoard=null;renderHrPage()">重試</button></div>'; return; }
+    const b = _hrBoard, st = b.staff || [], today = b.today, act = st.filter(s => s.status !== '停用');
+    // 待審
+    const pend = (b.requests || []).filter(x => x.status === '待審');
+    const review = pend.length ? '<div class="detail-section hr-hl"><div class="detail-section-title">📝 待審核補登（' + pend.length + '）</div>' + pend.map(x => '<div class="hr-req"><div class="grow"><b>' + _hE(x.user) + '</b>｜補登' + _hE(x.fixKind) + '卡 ' + _hE(String(x.dateFrom).slice(5)) + ' ' + _hE(x.timeFrom)
+      + (x.reason ? '<div class="hr-sub">原因：' + _hE(x.reason) + '</div>' : '') + '</div><button class="hr-btn hr-sm hr-primary" data-id="' + _hE(x.id) + '" onclick="hrReqDecide(this.dataset.id,1)">核准</button><button class="hr-btn hr-sm" data-id="' + _hE(x.id) + '" onclick="hrReqDecide(this.dataset.id,0)">退回</button></div>').join('') + '</div>' : '';
+    // 今日出勤（從打卡流水帳算，不受月份切換影響）
+    const tp = (b.punches || []).filter(x => x.date === today);
+    const tRow = s => { const ps = tp.filter(x => x.user === s.username), ins = ps.filter(x => x.kind === '上班'), outs = ps.filter(x => x.kind === '下班'), last = ps[ps.length - 1];
+      const where = ps.map(x => x.inSite ? x.site : (x.refLabel || x.reason || x.verify)).filter((x, i, a) => x && a.indexOf(x) === i).join('、');
+      return '<tr><td>' + _hE(s.name || s.username) + '</td><td>' + (ins.length ? _hE(ins[0].ts.slice(11, 16)) : '<span class="hr-sub">—</span>') + '</td><td>' + (outs.length ? _hE(outs[outs.length - 1].ts.slice(11, 16)) : '—') + '</td>'
+        + '<td>' + (last ? (last.kind === '上班' ? '<b class="hr-on">上班中</b>' : '已下班') : '') + '</td><td class="hr-sub">' + _hE(where) + '</td></tr>'; };
+    const worked = act.filter(s => tp.some(x => x.user === s.username));
+    const todaySec = '<div class="detail-section"><div class="hr-hd"><div class="detail-section-title">🧑‍💼 今日出勤（' + _hE(today) + '）</div><button class="hr-btn hr-sm" onclick="hrBoardLoad()">↻</button></div>'
+      + (worked.length ? '<div class="hr-scroll"><table class="hr-tbl"><thead><tr><th>同仁</th><th>上班</th><th>下班</th><th>狀態</th><th>地點／場次</th></tr></thead><tbody>' + worked.map(tRow).join('') + '</tbody></table></div>' : '<div class="hr-empty">今天還沒有人打卡</div>')
+      + '<div class="hr-note">打卡名單 ' + act.length + ' 人，今天有打卡 ' + worked.length + ' 人。</div></div>';
+    // 據點
+    const siteSec = '<div class="detail-section"><div class="detail-section-title">📍 據點設定</div>'
+      + (b.sites || []).map(s => '<div class="hr-site"><div><b>' + _hE(s.name) + '</b>　' + (s.set ? '<span class="hr-ok">已設定</span> <span class="hr-sub">(' + Number(s.lat).toFixed(5) + ', ' + Number(s.lng).toFixed(5) + ')</span>' : '<b class="hr-warn">尚未設定</b>') + '</div>'
+        + '<div class="hr-row"><button class="hr-btn hr-primary hr-sm" data-id="' + _hE(s.id) + '" data-n="' + _hE(s.name) + '" onclick="hrSetSiteHere(this.dataset.id,this.dataset.n)">📍 以我現在的位置設為這個據點的中心</button>'
+        + '<span class="hr-sub">半徑</span><input class="form-input hr-num" type="number" min="20" max="2000" id="hrR_' + _hE(s.id) + '" value="' + _hE(s.radius) + '"><span class="hr-sub">公尺</span><button class="hr-btn hr-sm" data-id="' + _hE(s.id) + '" onclick="hrSaveRadius(this.dataset.id)">存半徑</button></div></div>').join('')
+      + '<div class="hr-note">請人在門市／倉庫現場、用手機按。不要用地址猜，也不要用電腦設（電腦定位誤差很大）。要先設好兩個據點再開放同仁打卡。</div></div>';
+    // 外勤與待確認
+    const odd = (b.punches || []).filter(x => x.date.slice(0, 7) === b.month && !x.inSite).slice().reverse();
+    const oddSec = '<div class="detail-section"><div class="hr-hd"><div class="detail-section-title">🚗 外勤與待確認（' + _hE(b.month) + '）</div><input class="form-input hr-month" type="month" value="' + _hE(b.month) + '" onchange="hrBoardLoad(this.value)"></div>'
+      + (odd.length ? '<div class="hr-scroll"><table class="hr-tbl"><thead><tr><th>時間</th><th>同仁</th><th>卡別</th><th>判定</th><th>距離</th><th>場次／事由</th></tr></thead><tbody>' + odd.map(x => '<tr><td class="nw">' + _hE(x.ts.slice(5, 16)) + '</td><td>' + _hE(x.user) + '</td><td>' + _hE(x.kind) + '</td><td>' + _hrBadge(x.verify) + '</td>'
+        + '<td class="nw">' + (x.dist === '' ? (x.isFix ? '' : '無定位') : _hE(x.dist) + ' m') + '</td><td class="hr-sub">' + _hE([x.refLabel ? x.refLabel + '（' + x.ref + '）' : '', x.reason, x.ip ? '連線 ' + x.ip : ''].filter(Boolean).join('｜')) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="hr-empty">這個月沒有外勤或待確認的打卡</div>')
+      + ((b.shared || []).length ? '<div class="hr-warn hr-note">⚠ 同一支手機 10 分鐘內替兩個帳號打卡：<br>' + b.shared.map(s => _hE(s.date + ' ' + s.users[0] + '（' + s.at[0] + '）、' + s.users[1] + '（' + s.at[1] + '）')).join('<br>') + '</div>' : '') + '</div>';
+    // 個人月表
+    if (!_hrBUser || !st.some(s => s.username === _hrBUser)) _hrBUser = act.length ? act[0].username : (st[0] ? st[0].username : '');
+    const cur = st.filter(s => s.username === _hrBUser)[0];
+    const monSec = '<div class="detail-section"><div class="hr-hd"><div class="detail-section-title">📅 個人月表（' + _hE(b.month) + '）</div><button class="hr-btn hr-sm" onclick="hrExportCsv()">⬇ 匯出全員 CSV</button></div>'
+      + '<select class="form-input" onchange="_hrBUser=this.value;renderHrPage()">' + st.map(s => '<option value="' + _hE(s.username) + '"' + (s.username === _hrBUser ? ' selected' : '') + '>' + _hE((s.name || s.username) + (s.status === '停用' ? '（停用）' : '')) + '</option>').join('') + '</select>'
+      + (cur ? _hrDaysTable(cur.days, true) : '') + '</div>';
+    // 同仁設定
+    const kindOf = s => s.punchOnly ? '外勤夥伴' : (s.bigprintOnly ? '大圖專用' : '一般帳號');
+    const ed = _hrEdit === '__new' ? { isNew: true, username: '', name: '', status: '在職', payDefault: '計時', payChoice: false, hourlyRate: b.defaultHourly, payCycle: '月結', punchOnly: true, rates: [] }
+      : (_hrEdit ? (st.filter(s => s.username === _hrEdit)[0] || { username: _hrEdit, name: _hrEdit, status: '在職', payDefault: '計時', payChoice: false, hourlyRate: b.defaultHourly, payCycle: '月結', rates: [], adding: true }) : null);
+    const form = ed ? '<div class="hr-form hr-edit">'
+      + (ed.isNew ? '<div><label class="form-label">新帳號名稱 *（登入頁顯示的名字）</label><input class="form-input" id="hrEUser" maxlength="20"></div><div><label class="form-label">初始密碼 *（六位數字；同仁第一次登入會被要求改掉）</label><input class="form-input" id="hrEPin" inputmode="numeric" maxlength="6" autocomplete="off"></div>'
+        : '<div><label class="form-label">帳號</label><input class="form-input" value="' + _hE(ed.username) + '" disabled></div>')
+      + '<div><label class="form-label">顯示名稱</label><input class="form-input" id="hrEName" maxlength="40" value="' + _hE(ed.name || '') + '"></div>'
+      + '<div><label class="form-label">時薪（元）</label><input class="form-input" type="number" min="0" id="hrERate" value="' + _hE(ed.hourlyRate) + '"></div>'
+      + '<div><label class="form-label">時薪生效日（改時薪才用）</label><input class="form-input" type="date" id="hrERateFrom" value="' + _hE(today) + '"></div>'
+      + '<div><label class="form-label">預設計薪方式</label><select class="form-input" id="hrEPay"><option>計時</option><option' + (ed.payDefault === '計件' ? ' selected' : '') + '>計件</option></select></div>'
+      + '<div><label class="form-label">打卡時可選計時／計件（外包用）</label><select class="form-input" id="hrEChoice"><option value="">否</option><option value="1"' + (ed.payChoice ? ' selected' : '') + '>是</option></select></div>'
+      + '<div><label class="form-label">計薪週期</label><input class="form-input" value="月結" disabled></div>'
+      + '<div><label class="form-label">狀態</label><select class="form-input" id="hrEStatus"><option>在職</option><option' + (ed.status === '停用' ? ' selected' : '') + '>停用</option></select></div>'
+      + (!ed.isNew && ed.punchOnly ? '<div class="full"><label class="form-label">重設密碼（同仁忘記密碼時才填；六位數字，同仁下次登入要再改掉）</label><input class="form-input" id="hrEPin" inputmode="numeric" maxlength="6" autocomplete="off"></div>' : '')
+      + ((ed.rates || []).length ? '<div class="full hr-sub">時薪紀錄：' + ed.rates.map(r => _hE(r.from + ' 起 ' + r.amount + ' 元（' + r.by + '）')).join('；') + '</div>' : '')
+      + '<div class="full hr-row"><button class="hr-btn hr-primary" onclick="hrStaffSave()">' + (ed.isNew ? '建立帳號' : '儲存') + '</button><button class="hr-btn" onclick="_hrEdit=\'\';renderHrPage()">取消</button></div></div>' : '';
+    const free = b.accounts || [];
+    const staffSec = '<div class="detail-section"><div class="detail-section-title">⚙️ 同仁設定（時薪只有 Kevin、Lulu 看得到）</div>'
+      + '<div class="hr-scroll"><table class="hr-tbl"><thead><tr><th>同仁</th><th>帳號類型</th><th>時薪</th><th>計薪</th><th>狀態</th><th></th></tr></thead><tbody>'
+      + st.map(s => '<tr' + (s.status === '停用' ? ' class="hr-off"' : '') + '><td>' + _hE(s.name || s.username) + (s.name && s.name !== s.username ? ' <span class="hr-sub">' + _hE(s.username) + '</span>' : '') + '</td><td>' + _hE(kindOf(s)) + '</td><td class="num">' + _hE(s.hourlyRate || '—') + '</td>'
+        + '<td>' + _hE(s.payDefault + (s.payChoice ? '（可選）' : '')) + '</td><td>' + _hE(s.status) + '</td><td><button class="hr-btn hr-sm" data-u="' + _hE(s.username) + '" onclick="_hrEdit=this.dataset.u;renderHrPage()">改</button></td></tr>').join('')
+      + '</tbody></table></div><div class="hr-row" style="margin-top:.6rem"><button class="hr-btn hr-primary hr-sm" onclick="_hrEdit=\'__new\';renderHrPage()">＋ 新增外勤夥伴帳號</button>'
+      + (free.length ? '<select class="form-input hr-inline" id="hrAddUser">' + free.map(a => '<option>' + _hE(a) + '</option>').join('') + '</select><button class="hr-btn hr-sm" onclick="_hrEdit=document.getElementById(\'hrAddUser\').value;renderHrPage()">把既有帳號加入打卡名單</button>' : '')
+      + '</div>' + form + '</div>';
+    body.innerHTML = review + todaySec + siteSec + oddSec + monSec + staffSec;
+    if (ed) { const f = body.querySelector('.hr-edit'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' }); }
+  }
+  async function hrReqDecide(id, pass) {
+    let note = '';
+    if (!pass) { note = prompt('退回原因（必填）：', ''); if (!note || !note.trim()) return; note = note.trim(); }
+    const r = await _hrApi({ action: 'hrReqDecide', id, approve: pass ? '1' : '0', note });
+    if (!r || !r.ok) { showToast('❌ ' + ((r && r.error) || '審核失敗'), 'error'); return; }
+    showToast(pass ? '✅ 已核准，已寫入一筆補登打卡' : '已退回', 'success'); hrBoardLoad();
+  }
+  async function hrSetSiteHere(id, name) {
+    if (!_hrIsMobile() && !confirm('請人在「' + name + '」現場、用手機設定。\n電腦定位誤差很大，設錯會讓同仁打卡全部變外勤。\n\n仍要用這台電腦的位置嗎？')) return;
+    showLoading(true, '取得定位中，請稍候…');
+    let loc = null; try { loc = await _hrLoc(); } finally { showLoading(false); }
+    if (!loc) { showToast('❌ 沒有取得定位，請允許瀏覽器使用位置後再試', 'error'); return; }
+    if (loc.acc > 60 && !confirm('這次定位的誤差約 ' + Math.round(loc.acc) + ' 公尺，偏大。建議到窗邊或門口再設一次。仍要用這個位置嗎？')) return;
+    if (!confirm('把「' + name + '」的中心設在你現在的位置（誤差約 ' + Math.round(loc.acc) + ' 公尺）？之後在這裡打卡都以此為準。')) return;
+    const r = await _hrApi({ action: 'hrSiteSet', siteId: id, lat: loc.lat, lng: loc.lng });
+    if (!r || !r.ok) { showToast('❌ ' + ((r && r.error) || '設定失敗'), 'error'); return; }
+    showToast('✅ 「' + name + '」位置已設定', 'success'); hrBoardLoad();
+  }
+  async function hrSaveRadius(id) {
+    const r = await _hrApi({ action: 'hrSiteSet', siteId: id, radius: (document.getElementById('hrR_' + id) || {}).value || '' });
+    if (!r || !r.ok) { showToast('❌ ' + ((r && r.error) || '設定失敗'), 'error'); return; }
+    showToast('✅ 半徑已更新', 'success'); hrBoardLoad();
+  }
+  async function hrStaffSave() {
+    const g = id => { const el = document.getElementById(id); return el ? String(el.value).trim() : ''; };
+    const isNew = _hrEdit === '__new';
+    const send = { action: 'hrStaffSave', username: isNew ? g('hrEUser') : _hrEdit, name: g('hrEName'), hourlyRate: g('hrERate'), rateFrom: g('hrERateFrom'),
+      payDefault: g('hrEPay'), payChoice: g('hrEChoice'), status: g('hrEStatus') };
+    if (isNew) { send.isNew = '1'; send.pin = g('hrEPin'); if (!send.username) { showToast('請填新帳號名稱', 'error'); return; } if (!/^\d{6}$/.test(send.pin)) { showToast('初始密碼要六位數字', 'error'); return; } }
+    else if (g('hrEPin')) { if (!/^\d{6}$/.test(g('hrEPin'))) { showToast('密碼要六位數字', 'error'); return; } send.pin = g('hrEPin'); }
+    const r = await _hrApi(send);
+    if (!r || !r.ok) { showToast('❌ ' + ((r && r.error) || '儲存失敗'), 'error'); return; }
+    showToast(isNew ? '✅ 已建立「' + r.username + '」，請把帳號名稱與初始密碼私下告訴本人' : '✅ 已儲存 ' + r.username, 'success');
+    _hrEdit = ''; if (isNew) _loadFieldNames(); hrBoardLoad();
+  }
+  function hrExportCsv() {
+    const b = _hrBoard; if (!b || b.failed) return;
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const rows = [['同仁', '帳號', '日期', '上班', '下班', '實際工時(分)', '計薪時數', '計時(分)', '計件(分)', '計時/計件', '據點', '場次單號', '場次', '判定', '缺卡', '分段']];
+    (b.staff || []).forEach(s => (s.days || []).forEach(d => rows.push([s.name || s.username, s.username, d.date, d.inTs, d.outTs, d.workMin, d.paidHours,
+      (d.minByMode || {})['計時'] || '', (d.minByMode || {})['計件'] || '', d.payMode, d.sites, d.refIds, d.refs, d.verify, d.flags.join('、'), (d.segs || []).map(g => g.in + '-' + g.out).join(' ')])));
+    rows.push([]); rows.push(['補登申請', '同仁', '卡別', '日期', '時間', '原因', '狀態', '審核人', '審核時間', '審核備註']);
+    (b.requests || []).filter(x => String(x.dateFrom).slice(0, 7) === b.month).forEach(x => rows.push(['', x.user, x.fixKind, x.dateFrom, x.timeFrom, x.reason, x.status, x.decidedBy, x.decidedAt, x.decideNote]));
+    const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '滿屋出勤_' + b.month + '.csv'; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
   // =====================================================
