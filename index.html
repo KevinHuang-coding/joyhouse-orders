@@ -1379,6 +1379,10 @@
         </select>
       </div>
       <div class="expense-form-field">
+        <label class="expense-form-label">廠商</label>
+        <input type="text" class="form-input" id="ef-vendor" list="vendor-list" placeholder="選填，例：美果印刷">
+      </div>
+      <div class="expense-form-field">
         <label class="expense-form-label">金額<span class="required">*</span></label>
         <input type="number" class="form-input" id="ef-amount" placeholder="例：3000" inputmode="numeric">
       </div>
@@ -1421,12 +1425,18 @@
   // ================================================
 
   // ---------- Constants ----------
+  // v4.12 記帳（移植自南坡萬廠務APP 叫料／記帳頁；後端 storeapp-api 第 9 版 D17）｜Cowork 軍師 2026-12-20
+  //   細項＝軍師依現有場次雜支文字暫分（《滿屋設計_店務APP現有記帳細項表_20261219_v1.0》），主公定案後改這裡即可
+  const COST_CATS   = ['佈置材料與道具','花材','外包人力','運費物流','交通停車','印刷文具耗材','租借','賠償','其他'];
+  const VENDOR_LIST = ['美果印刷','佳婚禮鮮花'];   // 叫料單與廠商欄的預設選項（主公 2026-12-19 指定）
+  // 叫料單抬頭：統編／地址／電話空白就不印（待主公提供後填入）
+  const JOY_CO = { name:'滿屋設計', taxId:'', addr:'', tel:'' };
   const STAFF_LIST = ['Sherry','之曦','小劉','聖哲','修緣','Kid','阿龍','小李','子軒','Shane','子儀','小凡','外包-阿國','外包-大郭','幼幼','Woody','小靜','小夫','立哥','Sandy','Eason','阿軒'];   // v4.11 補上實際有排場的 8 位
 
   // ---------- State ----------
   const NEW_API_URL  = 'https://gxedgcqfsgmmabzycbfa.supabase.co/functions/v1/storeapp-api';   // v4.9 後台搬 Supabase：網址寫死，不再讀各裝置的 mw_api_url
   let API_URL        = '';
-  const APP_VER      = '4.11';   // v4.10a：每次呼叫後端都帶版本；後端發現版本太舊會要求重新整理（storeapp-api D15）
+  const APP_VER      = '4.12';   // v4.10a：每次呼叫後端都帶版本；後端發現版本太舊會要求重新整理（storeapp-api D15）
   (function () {
     const _f = window.fetch.bind(window);
     const _isApi = u => typeof u === 'string' && !!API_URL && u.indexOf(API_URL) === 0;
@@ -3610,6 +3620,7 @@
           <div class="extra-dep-head"><span class="t">🧾 訂單支出 #${i + 1}</span>
             <button type="button" class="extra-dep-del" onclick="removeOrderExpense(${i})">刪除</button></div>
           <div class="payment-field"><label>支出發票日期</label><input type="date" value="${esc(d.date || '')}"></div>
+          ${_costCatVendorFields(d)}
           <div class="payment-field"><label>品項說明</label><input type="text" value="${esc(d.desc || '')}" placeholder="例：鮮花、氣球、外包工"></div>
           <div class="payment-field"><label>金額</label><input type="number" value="${esc(d.amount || '')}" placeholder="例：3000"></div>
           <div class="payment-field"><label>發票後五碼</label><input type="text" maxlength="5" inputmode="numeric" value="${esc(d.invoice5 || '')}" placeholder="選填"></div>
@@ -3622,7 +3633,7 @@
 
   function addOrderExpense() {
     _collectOrderExpenses();
-    _orderExpenses.push({ date:'', desc:'', amount:'', invoice5:'', photo:'' });
+    _orderExpenses.push({ date:'', cat:'', vendor:'', desc:'', amount:'', invoice5:'', photo:'' });
     renderOrderExpenses();
   }
 
@@ -3639,12 +3650,13 @@
     const cards = wrap.querySelectorAll('.extra-dep-card');
     cards.forEach(function (card, i) {
       if (!_orderExpenses[i]) return;
-      const ins = card.querySelectorAll('input');
+      const ins = card.querySelectorAll('input:not(.oe-vendor)');   // v4.12 廠商欄另讀，不佔原欄位順序
       // 順序：支出發票日期 / 品項說明 / 金額 / 發票後五碼 /（file）
       _orderExpenses[i].date     = ins[0] ? ins[0].value : '';
       _orderExpenses[i].desc     = ins[1] ? ins[1].value : '';
       _orderExpenses[i].amount   = ins[2] ? ins[2].value : '';
       _orderExpenses[i].invoice5 = ins[3] ? ins[3].value : '';
+      _readCostCatVendor(card, _orderExpenses[i]);   // v4.12
     });
   }
 
@@ -3968,7 +3980,7 @@
         return `
         <div class="expense-card" onclick="editExpense('${esc(ex.id)}')">
           <div class="expense-card-row">
-            <span class="expense-type">${esc(ex.type)}</span>
+            <span class="expense-type">${esc(ex.type)}${ex.vendor ? ' · ' + esc(ex.vendor) : ''}</span>
             <span style="font-weight:800;color:#065F46">${amt}</span>
           </div>
           <div class="expense-meta">
@@ -3990,7 +4002,7 @@
         return `
         <div class="expense-card" style="border-left:4px solid #FB923C" onclick="editOrderCost('${esc(ex.orderId)}')">
           <div class="expense-card-row">
-            <span class="expense-type">${esc(ex.desc) || '（未填品項）'}</span>
+            <span class="expense-type">${ex.cat ? '［' + esc(ex.cat) + '］' : ''}${esc(ex.desc) || '（未填品項）'}${ex.vendor ? ' · ' + esc(ex.vendor) : ''}</span>
             <span style="font-weight:800;color:#9A3412">${amt}</span>
           </div>
           <div class="expense-meta">
@@ -4002,6 +4014,10 @@
 
       el.innerHTML = `
         <div class="finance-block-head">
+          <span style="font-size:.9rem;font-weight:800;color:#334155">📦 叫料單<span style="font-weight:500;color:var(--text-light);font-size:.72rem"> ·給廠商的圖片，不入帳</span></span>
+          <button class="finance-block-add" style="background:#334155" onclick="showSlipModal()">＋ 開叫料單</button>
+        </div>
+        <div class="finance-block-head" style="margin-top:1.1rem">
           <span style="font-size:.9rem;font-weight:800;color:var(--text-mid)">🛒 店務雜項支出</span>
           <button class="finance-block-add" onclick="showAddExpenseModal()">＋ 新增雜項</button>
         </div>
@@ -4151,6 +4167,7 @@
           <div class="extra-dep-head"><span class="t">🧾 成本支出 #${i + 1}</span>
             <button type="button" class="extra-dep-del" onclick="removeOrderCostEntry(${i})">刪除</button></div>
           <div class="payment-field"><label>支出發票日期</label><input type="date" value="${esc(d.date || '')}"></div>
+          ${_costCatVendorFields(d)}
           <div class="payment-field"><label>品項說明</label><input type="text" value="${esc(d.desc || '')}" placeholder="例：鮮花、氣球、外包工"></div>
           <div class="payment-field"><label>金額</label><input type="number" value="${esc(d.amount || '')}" placeholder="例：3000"></div>
           <div class="payment-field"><label>發票後五碼</label><input type="text" maxlength="5" inputmode="numeric" value="${esc(d.invoice5 || '')}" placeholder="選填"></div>
@@ -4164,7 +4181,7 @@
   function addOrderCostEntry() {
     if (!_ocOrderId) { showToast('請先選擇訂單', 'error'); return; }
     _collectOrderCost();
-    _ocExpenses.push({ date:'', desc:'', amount:'', invoice5:'', photo:'' });
+    _ocExpenses.push({ date:'', cat:'', vendor:'', desc:'', amount:'', invoice5:'', photo:'' });
     renderOrderCostEntries();
   }
   function removeOrderCostEntry(i) { _collectOrderCost(); _ocExpenses.splice(i, 1); renderOrderCostEntries(); }
@@ -4173,11 +4190,12 @@
     if (!wrap) return;
     wrap.querySelectorAll('.extra-dep-card').forEach(function (card, i) {
       if (!_ocExpenses[i]) return;
-      const ins = card.querySelectorAll('input');
+      const ins = card.querySelectorAll('input:not(.oe-vendor)');   // v4.12 廠商欄另讀，不佔原欄位順序
       _ocExpenses[i].date     = ins[0] ? ins[0].value : '';
       _ocExpenses[i].desc     = ins[1] ? ins[1].value : '';
       _ocExpenses[i].amount   = ins[2] ? ins[2].value : '';
       _ocExpenses[i].invoice5 = ins[3] ? ins[3].value : '';
+      _readCostCatVendor(card, _ocExpenses[i]);   // v4.12
     });
   }
 
@@ -4596,6 +4614,8 @@
     document.getElementById('ef-invoice5').value = '';
     document.getElementById('ef-cert-type').value = '';
     document.getElementById('ef-notes').value = '';
+    document.getElementById('ef-vendor').value = '';   // v4.12
+    _fillVendorList();
     document.getElementById('expense-modal').classList.remove('hidden');
   }
 
@@ -4620,6 +4640,8 @@
         document.getElementById('ef-invoice5').value      = ex.invoice5 || '';
         document.getElementById('ef-cert-type').value     = ex.certType || '';
         document.getElementById('ef-notes').value         = ex.notes;
+        document.getElementById('ef-vendor').value        = ex.vendor || '';   // v4.12
+        _fillVendorList();
         document.getElementById('expense-modal').classList.remove('hidden');
       })
       .catch(() => showToast('載入失敗', 'error'));
@@ -4654,15 +4676,16 @@
     const invoice5 = document.getElementById('ef-invoice5').value.trim();
     const certType = document.getElementById('ef-cert-type').value;
     const notes   = document.getElementById('ef-notes').value.trim();
+    const vendor  = document.getElementById('ef-vendor').value.trim();   // v4.12
     const ym      = payDate.slice(0, 7);
 
     showLoading(true, _editingExpId ? '更新支出中...' : '新增支出中...');
     try {
       const body = _editingExpId
         ? { action:'updateExpense', code:PASSCODE, user:selectedUser, id:_editingExpId,
-            expense:{ type, payer, payDate, notes, amount, invoiceToKid, invoice5, certType } }
+            expense:{ type, payer, payDate, notes, amount, invoiceToKid, invoice5, certType, vendor } }
         : { action:'addExpense',    code:PASSCODE, user:selectedUser,
-            expense:{ type, payer, payDate, notes, yearMonth:ym, amount, invoiceToKid, invoice5, certType } };
+            expense:{ type, payer, payDate, notes, yearMonth:ym, amount, invoiceToKid, invoice5, certType, vendor } };
       const res  = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(body) });
       const data = await res.json();
       if (!data.success) throw new Error(data.error || '操作失敗');
@@ -4674,6 +4697,134 @@
       showLoading(false);
       showToast('❌ ' + err.message, 'error');
     }
+  }
+
+  // ===== v4.12 記帳：細項／廠商欄（場次成本兩處共用）=====
+  function _fillVendorList() {
+    const dl = document.getElementById('vendor-list'); if (!dl) return;
+    dl.innerHTML = VENDOR_LIST.map(v => `<option value="${esc(v)}"></option>`).join('');
+  }
+  function _costCatVendorFields(d) {
+    _fillVendorList();
+    const cur = d.cat || '';
+    const opts = ['<option value="">－ 請選細項 －</option>'].concat(COST_CATS.map(c => `<option value="${esc(c)}"${c === cur ? ' selected' : ''}>${esc(c)}</option>`));
+    if (cur && COST_CATS.indexOf(cur) < 0) opts.push(`<option value="${esc(cur)}" selected>${esc(cur)}</option>`);
+    return `<div class="payment-field"><label>細項</label><select class="oe-cat" style="flex:1;padding:.45rem;border:1px solid var(--border,#ddd);border-radius:8px">${opts.join('')}</select></div>
+          <div class="payment-field"><label>廠商</label><input type="text" class="oe-vendor" list="vendor-list" value="${esc(d.vendor || '')}" placeholder="選填，例：佳婚禮鮮花"></div>`;
+  }
+  function _readCostCatVendor(card, obj) {
+    const c = card.querySelector('.oe-cat'), v = card.querySelector('.oe-vendor');
+    if (c) obj.cat = c.value;
+    if (v) obj.vendor = v.value.trim();
+  }
+
+  // ===== v4.12 叫料單（移植自南坡萬叫料單圖；只產生圖片，不寫資料庫）=====
+  let _slipLines = [], _slipOrders = [];
+  async function showSlipModal() {
+    _fillVendorList();
+    if (!_slipOrders.length) {
+      try {
+        const res = await fetch(`${API_URL}?action=getAllOrders&code=${PASSCODE}`);
+        const data = await res.json();
+        if (data.success) {
+          const [fy, fm] = _finYM(), pv = _ymShift(fy, fm, -1), nx = _ymShift(fy, fm, 1);
+          const keys = [_ymKey(pv[0], pv[1]), _ymKey(fy, fm), _ymKey(nx[0], nx[1])];
+          _slipOrders = (data.orders || []).filter(o => (o.eventType === '婚禮場' || o.eventType === '商業場') && keys.indexOf(String(o.date).substring(0, 7)) >= 0)
+            .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        }
+      } catch (e) { /* 場次清單抓不到就只留手填 */ }
+    }
+    _slipLines = [{ name:'', spec:'', qty:'', unit:'' }];
+    const vOpts = VENDOR_LIST.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    const oOpts = _slipOrders.map(o => `<option value="${esc(o.date + ' ' + (o.clientName || ''))}">${esc(o.date)} ${esc(o.clientName) || '（未命名）'}（${esc(o.eventType)}）</option>`).join('');
+    document.getElementById('slip-body').innerHTML = `
+      <div class="expense-form-field"><label class="expense-form-label">廠商<span class="required">*</span></label>
+        <select class="expense-form-select" id="sl-vendor" onchange="document.getElementById('sl-vendor-other').style.display=this.value==='__other'?'block':'none'">${vOpts}<option value="__other">其他 - 請手動輸入</option></select>
+        <input type="text" class="form-input" id="sl-vendor-other" style="display:none;margin-top:.4rem" placeholder="廠商名稱"></div>
+      <div class="expense-form-field"><label class="expense-form-label">用途／場次</label>
+        <select class="expense-form-select" id="sl-order"><option value="">— 不指定場次 —</option>${oOpts}<option value="店務用">店務用</option></select></div>
+      <div class="expense-form-field"><label class="expense-form-label">需要日期</label><input type="date" class="form-input" id="sl-need"></div>
+      <div class="expense-form-field"><label class="expense-form-label">品項<span class="required">*</span></label><div id="sl-lines"></div>
+        <button type="button" class="add-extra-dep-btn" onclick="slipAddLine()">＋ 再加一項</button></div>
+      <div class="expense-form-field"><label class="expense-form-label">送貨地點／備註</label><input type="text" class="form-input" id="sl-note" placeholder="選填"></div>
+      <div class="expense-form-field"><label class="expense-form-label">聯絡人</label><input type="text" class="form-input" id="sl-contact" value="${esc(selectedUser || '')}"></div>`;
+    slipRenderLines();
+    document.getElementById('slip-modal').classList.remove('hidden');
+  }
+  function closeSlipModal() { document.getElementById('slip-modal').classList.add('hidden'); }
+  function _slipCollect() {
+    document.querySelectorAll('#sl-lines .sl-line').forEach((row, i) => {
+      const ins = row.querySelectorAll('input');
+      if (_slipLines[i]) { _slipLines[i].name = ins[0].value.trim(); _slipLines[i].spec = ins[1].value.trim(); _slipLines[i].qty = ins[2].value.trim(); _slipLines[i].unit = ins[3].value.trim(); }
+    });
+  }
+  function slipRenderLines() {
+    document.getElementById('sl-lines').innerHTML = _slipLines.map((l, i) => `
+      <div class="sl-line extra-dep-card" style="padding:.5rem">
+        <div class="extra-dep-head"><span class="t">#${i + 1}</span>${_slipLines.length > 1 ? `<button type="button" class="extra-dep-del" onclick="slipDelLine(${i})">刪除</button>` : ''}</div>
+        <input type="text" class="form-input" placeholder="品名（例：合成版、白玫瑰）" value="${esc(l.name)}" style="margin-bottom:.35rem">
+        <input type="text" class="form-input" placeholder="規格／尺寸／顏色" value="${esc(l.spec)}" style="margin-bottom:.35rem">
+        <div style="display:flex;gap:.4rem"><input type="text" inputmode="decimal" class="form-input" placeholder="數量" value="${esc(l.qty)}"><input type="text" class="form-input" placeholder="單位（張、把、支）" value="${esc(l.unit)}"></div>
+      </div>`).join('');
+  }
+  function slipAddLine() { _slipCollect(); _slipLines.push({ name:'', spec:'', qty:'', unit:'' }); slipRenderLines(); }
+  function slipDelLine(i) { _slipCollect(); _slipLines.splice(i, 1); slipRenderLines(); }
+  function _slipData() {
+    _slipCollect();
+    const vSel = document.getElementById('sl-vendor').value;
+    const vendor = vSel === '__other' ? document.getElementById('sl-vendor-other').value.trim() : vSel;
+    const lines = _slipLines.filter(l => l.name);
+    if (!vendor) { showToast('請填廠商', 'error'); return null; }
+    if (!lines.length) { showToast('至少填一個品名', 'error'); return null; }
+    const t = new Date(Date.now() + 8 * 3600e3).toISOString();
+    return { vendor, lines, order: document.getElementById('sl-order').value, need: document.getElementById('sl-need').value,
+      note: document.getElementById('sl-note').value.trim(), contact: document.getElementById('sl-contact').value.trim(),
+      date: t.slice(0, 10), no: 'MW' + t.slice(2, 10).replace(/-/g, '') + '-' + t.slice(11, 16).replace(':', '') };
+  }
+  function _slipCanvas(d) {
+    const W = 1080, pad = 60, F = '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    const rowH = 64, info = [['單號', d.no], ['日期', d.date], ['致', d.vendor], ['用途／場次', d.order || '—'], ['需要日期', d.need || '—'], ['聯絡人', d.contact || '—']];
+    if (d.note) info.push(['送貨地點／備註', d.note]);
+    const co = [JOY_CO.taxId ? '統一編號：' + JOY_CO.taxId : '', JOY_CO.addr ? '地址：' + JOY_CO.addr : '', JOY_CO.tel ? '電話：' + JOY_CO.tel : ''].filter(Boolean);
+    const H = 200 + co.length * 40 + info.length * 52 + 40 + rowH * (d.lines.length + 1) + 120;
+    c.width = W; c.height = H;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#1f2937';
+    g.font = 'bold 56px ' + F; g.fillText(JOY_CO.name + '　叫料單', pad, 100);
+    g.font = '30px ' + F; let y = 150;
+    co.forEach(t => { g.fillText(t, pad, y); y += 40; });
+    g.fillRect(pad, y, W - pad * 2, 3); y += 50;
+    info.forEach(([k, v]) => { g.font = 'bold 32px ' + F; g.fillText(k, pad, y); g.font = '32px ' + F; g.fillText(String(v), pad + 260, y); y += 52; });
+    y += 10;
+    const cols = [[pad, '#'], [pad + 70, '品名'], [pad + 430, '規格／尺寸'], [pad + 760, '數量'], [pad + 880, '單位']];
+    g.fillStyle = '#e5efe9'; g.fillRect(pad, y, W - pad * 2, rowH); g.fillStyle = '#1f2937';
+    g.font = 'bold 30px ' + F; cols.forEach(([x, t]) => g.fillText(t, x + 10, y + 42));
+    const clip = (t, w) => { t = String(t || ''); while (t && g.measureText(t).width > w) t = t.slice(0, -1); return t; };
+    g.font = '30px ' + F;
+    d.lines.forEach((l, i) => {
+      y += rowH; g.strokeStyle = '#d1d5db'; g.strokeRect(pad, y, W - pad * 2, rowH);
+      [String(i + 1), clip(l.name, 340), clip(l.spec, 310), clip(l.qty, 100), clip(l.unit, 80)].forEach((t, k) => g.fillText(t, cols[k][0] + 10, y + 42));
+    });
+    y += rowH + 70; g.font = '26px ' + F; g.fillStyle = '#6b7280';
+    g.fillText('請隨貨附上發票。謝謝！', pad, y);
+    return c;
+  }
+  function slipShowImage() {
+    const d = _slipData(); if (!d) return;
+    const url = _slipCanvas(d).toDataURL('image/png');
+    document.getElementById('slip-img').src = url;
+    const a = document.getElementById('slip-dl'); a.href = url; a.download = '叫料單_' + d.vendor + '_' + d.no + '.png';
+    document.getElementById('slip-img-modal').classList.remove('hidden');
+  }
+  function slipShare() {
+    const d = _slipData(); if (!d) return;
+    _slipCanvas(d).toBlob(async blob => {
+      const file = new File([blob], '叫料單_' + d.no + '.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: '叫料單 ' + d.no }); showToast('✅ 叫料單已用外部APP分享', 'success'); }
+        catch (e) { if (e && e.name !== 'AbortError') showToast('分享失敗，改用「產生圖片」', 'error'); }
+      } else { showToast('這台裝置不支援直接分享，已改成顯示圖片', 'info'); slipShowImage(); }
+    }, 'image/png');
   }
 
   async function deleteExpenseConfirm(id, type) {
@@ -5027,5 +5178,33 @@
   }
 
 </script>
+<datalist id="vendor-list"></datalist>
+<!-- ===== v4.12 叫料單 ===== -->
+<div class="modal-overlay hidden" id="slip-modal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">📦 叫料單</div>
+      <button class="modal-close" onclick="closeSlipModal()">✕</button>
+    </div>
+    <div class="modal-scroll" style="padding:1rem" id="slip-body"></div>
+    <div class="modal-footer" style="flex-wrap:wrap;gap:.5rem">
+      <button style="background:none;border:none;color:var(--text-light);font-size:.88rem;cursor:pointer" onclick="closeSlipModal()">取消</button>
+      <button class="modal-confirm-btn" style="background:#475569" onclick="slipShowImage()">🖼️ 產生圖片</button>
+      <button class="modal-confirm-btn" onclick="slipShare()">📤 分享叫料單</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay hidden" id="slip-img-modal" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">長按圖片可存到照片</div>
+      <button class="modal-close" onclick="document.getElementById('slip-img-modal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-scroll" style="padding:.75rem;text-align:center">
+      <img id="slip-img" style="max-width:100%;border:1px solid #ddd" alt="叫料單">
+      <div style="margin-top:.5rem"><a id="slip-dl" download="叫料單.png" style="font-size:.85rem">電腦版：下載圖片</a></div>
+    </div>
+  </div>
+</div>
 </body>
 </html>
