@@ -274,12 +274,12 @@ const DOC_CSS=`.qd{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei"
 .qd hr{border:0;border-top:2px solid #222;margin:12px 0 14px}
 .qd .cust{display:grid;grid-template-columns:76px 1fr 76px 1fr;row-gap:4px;column-gap:6px;font-size:13px;margin-bottom:14px}
 .qd .cust .k{color:#777}
-.qd table.it{width:100%;border-collapse:collapse}
-.qd table.it th{font-weight:500;color:#555;font-size:11.5px;letter-spacing:1px;text-align:right;padding:7px 8px;border-bottom:2px solid #222}
-.qd table.it th:first-child{text-align:left}
-.qd table.it td{padding:7px 8px;border-bottom:1px solid #ddd;text-align:right;color:#555;font-variant-numeric:tabular-nums;vertical-align:top}
-.qd table.it td:first-child{text-align:left;color:#222}
-.qd table.it td.c,.qd table.it th.c{text-align:center}
+.qd table.qt{width:100%;border-collapse:collapse}
+.qd table.qt th{font-weight:500;color:#555;font-size:11.5px;letter-spacing:1px;text-align:right;padding:7px 8px;border-bottom:2px solid #222}
+.qd table.qt th:first-child{text-align:left}
+.qd table.qt td{padding:7px 8px;border-bottom:1px solid #ddd;text-align:right;color:#555;font-variant-numeric:tabular-nums;vertical-align:top}
+.qd table.qt td:first-child{text-align:left;color:#222}
+.qd table.qt td.c,.qd table.qt th.c{text-align:center}
 .qd tr.z td{background:#FBF3DC;color:#7A5200!important;font-weight:700;font-size:12px;letter-spacing:2px;padding:4px 8px;border-bottom:0}
 .qd tr.z td+td{font-weight:500;letter-spacing:0;text-align:right}
 .qd .spec{font-size:11.5px;color:#777}
@@ -313,7 +313,7 @@ function docHTML(q){q=Object.assign({},q,{no:q.no||'儲存後配號'});const c=c
 <div class="k">活動日期</div><div>${slash(q.evDate)}${q.session&&q.session!=='其他'?'（'+esc(q.session)+'）':''}</div><div class="k">統一編號</div><div>${esc(q.taxId)||'—'}</div>
 <div class="k">活動場地</div><div>${esc([q.venue,q.hall].filter(Boolean).join(' '))||'—'}</div><div class="k">風格</div><div>${esc(q.style)||'—'}</div>
 ${time?`<div class="k">進撤場</div><div style="grid-column:span 3">${esc(time)}</div>`:''}</div>
-<table class="it"><thead><tr><th style="width:48%">品名／規格</th><th class="c">數量</th><th class="c">單位</th><th>單價${q.taxMode==='inc'?'（含稅）':'（未稅）'}</th><th>小計</th></tr></thead><tbody>${rows}</tbody></table>
+<table class="qt"><thead><tr><th style="width:48%">品名／規格</th><th class="c">數量</th><th class="c">單位</th><th>單價${q.taxMode==='inc'?'（含稅）':'（未稅）'}</th><th>小計</th></tr></thead><tbody>${rows}</tbody></table>
 <div class="sum">${c.disc?`<div><span>品項合計</span><span>${money(c.sub)}</span></div><div><span>優惠折讓${q.discountNote?'（'+esc(q.discountNote)+'）':''}</span><span>−${money(c.disc)}</span></div>`:''}<div><span>合計（未稅）</span><span>${money(c.net)}</span></div><div><span>營業稅 5%</span><span>${money(c.tax)}</span></div><div class="tt"><span>總計</span><span>${money(c.total)}</span></div></div>
 <div class="box"><b>付款條件</b>${pay}</div>
 ${notes?`<div class="box"><b>備註</b>${notes}</div>`:''}
